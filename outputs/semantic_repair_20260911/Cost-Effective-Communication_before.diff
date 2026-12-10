@@ -1,0 +1,40 @@
+diff --git a/src/dala/llm/__init__.py b/src/dala/llm/__init__.py
+index b98702c..85651b1 100644
+--- a/src/dala/llm/__init__.py
++++ b/src/dala/llm/__init__.py
+@@ -7,12 +7,14 @@ cheap mock (for tests) or by a real API such as OpenAI.
+ from dala.llm.base import LLMBackend, LLMResponse, Message
+ from dala.llm.mock_backend import MockBackend
+ from dala.llm.registry import get_backend, list_backends, register_backend
++from dala.llm.shared_backend import SharedLLMBackend
+ 
+ __all__ = [
+     "LLMBackend",
+     "LLMResponse",
+     "Message",
+     "MockBackend",
++    "SharedLLMBackend",
+     "get_backend",
+     "list_backends",
+     "register_backend",
+diff --git a/src/dala/llm/registry.py b/src/dala/llm/registry.py
+index a6e75c5..2c43a66 100644
+--- a/src/dala/llm/registry.py
++++ b/src/dala/llm/registry.py
+@@ -25,7 +25,7 @@ def get_backend(name: str, **kwargs: Any) -> LLMBackend:
+ 
+ def list_backends() -> list:
+     """Return the set of known backend names (includes lazily registrable ones)."""
+-    return sorted(set(_REGISTRY) | {"mock", "openai", "openrouter", "hf"})
++    return sorted(set(_REGISTRY) | {"mock", "openai", "openrouter", "hf", "shared", "shared_utils"})
+ 
+ 
+ def _lazy_register(name: str) -> None:
+@@ -41,3 +41,7 @@ def _lazy_register(name: str) -> None:
+     elif name == "hf":
+         from dala.llm.hf_backend import HFBackend
+         _REGISTRY["hf"] = HFBackend
++    elif name in {"shared", "shared_utils"}:
++        from dala.llm.shared_backend import SharedLLMBackend
++        _REGISTRY["shared"] = SharedLLMBackend
++        _REGISTRY["shared_utils"] = SharedLLMBackend

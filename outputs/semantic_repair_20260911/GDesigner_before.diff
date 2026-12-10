@@ -1,0 +1,354 @@
+diff --git a/GDesigner/agents/__init__.py b/GDesigner/agents/__init__.py
+index 612ef67..9fcaf00 100644
+--- a/GDesigner/agents/__init__.py
++++ b/GDesigner/agents/__init__.py
+@@ -1,17 +1,10 @@
+-from GDesigner.agents.analyze_agent import AnalyzeAgent
+-from GDesigner.agents.code_writing import CodeWriting
+-from GDesigner.agents.math_solver import MathSolver
+-from GDesigner.agents.adversarial_agent import AdverarialAgent
+-from GDesigner.agents.final_decision import FinalRefer,FinalDirect,FinalWriteCode,FinalMajorVote
++"""Agent package.
++
++Agent modules are imported explicitly by entrypoints before graph construction.
++Keeping this package initializer light avoids pulling optional dependencies
++such as wikipedia/search tools when they are not needed.
++"""
++
+ from GDesigner.agents.agent_registry import AgentRegistry
+ 
+-__all__ =  ['AnalyzeAgent',
+-            'CodeWriting',
+-            'MathSolver',
+-            'AdverarialAgent',
+-            'FinalRefer',
+-            'FinalDirect',
+-            'FinalWriteCode',
+-            'FinalMajorVote',
+-            'AgentRegistry',
+-           ]
++__all__ = ["AgentRegistry"]
+diff --git a/GDesigner/agents/agent_registry.py b/GDesigner/agents/agent_registry.py
+index 2a918c2..7eba4d0 100644
+--- a/GDesigner/agents/agent_registry.py
++++ b/GDesigner/agents/agent_registry.py
+@@ -1,24 +1,24 @@
+-from typing import Type
+-from class_registry import ClassRegistry
+-
+-from GDesigner.graph import Node
++from typing import Any, Type
+ 
+ 
+ class AgentRegistry:
+-    registry = ClassRegistry()
++    registry = {}
+ 
+     @classmethod
+-    def register(cls, *args, **kwargs):
+-        return cls.registry.register(*args, **kwargs)
++    def register(cls, name: str):
++        def decorator(agent_cls):
++            cls.registry[name] = agent_cls
++            return agent_cls
++        return decorator
+     
+     @classmethod
+     def keys(cls):
+         return cls.registry.keys()
+ 
+     @classmethod
+-    def get(cls, name: str, *args, **kwargs) -> Node:
+-        return cls.registry.get(name, *args, **kwargs)
++    def get(cls, name: str, *args, **kwargs) -> Any:
++        return cls.registry[name](*args, **kwargs)
+ 
+     @classmethod
+     def get_class(cls, name: str) -> Type:
+-        return cls.registry.get_class(name)
++        return cls.registry[name]
+diff --git a/GDesigner/llm/gpt_chat.py b/GDesigner/llm/gpt_chat.py
+index 440b889..dcb32c5 100644
+--- a/GDesigner/llm/gpt_chat.py
++++ b/GDesigner/llm/gpt_chat.py
+@@ -1,53 +1,86 @@
+-import aiohttp
+-from typing import List, Union, Optional
+-from tenacity import retry, wait_random_exponential, stop_after_attempt
+-from typing import Dict, Any
+-from dotenv import load_dotenv
+ import os
++import sys
++from pathlib import Path
++from typing import List, Mapping, Optional, Sequence, Union
+ 
+ from GDesigner.llm.format import Message
+-from GDesigner.llm.price import cost_count
+ from GDesigner.llm.llm import LLM
+ from GDesigner.llm.llm_registry import LLMRegistry
+ 
+ 
+-OPENAI_API_KEYS = ['']
+-BASE_URL = ''
+-
+-load_dotenv()
+-MINE_BASE_URL = os.getenv('BASE_URL')
+-MINE_API_KEYS = os.getenv('API_KEY')
+-
+-
+-@retry(wait=wait_random_exponential(max=100), stop=stop_after_attempt(3))
+-async def achat(
+-    model: str,
+-    msg: List[Dict],):
+-    request_url = MINE_BASE_URL
+-    authorization_key = MINE_API_KEYS
+-    headers = {
+-        'Content-Type': 'application/json',
+-        'authorization': authorization_key
+-    }
+-    data = {
+-        "name": model,
+-        "inputs": {
+-            "stream": False,
+-            "msg": repr(msg),
+-        }
+-    }
+-    async with aiohttp.ClientSession() as session:
+-        async with session.post(request_url, headers=headers ,json=data) as response:
+-            response_data = await response.json()
+-            prompt = "".join([item['content'] for item in msg])
+-            cost_count(prompt,response_data['data'],model)
+-            return response_data['data']
+-
+-@LLMRegistry.register('GPTChat')
++EXPERIMENTS_ROOT = Path(__file__).resolve().parents[3]
++if str(EXPERIMENTS_ROOT) not in sys.path:
++    sys.path.insert(0, str(EXPERIMENTS_ROOT))
++
++from shared_utils.llm import LLMClient
++
++
++LLM_CONFIG_DIR = EXPERIMENTS_ROOT / "shared_utils" / "llm_configs"
++LLM_CONFIG_ALIASES = {
++    "mock": LLM_CONFIG_DIR / "mock_llm.json",
++    "mock_llm": LLM_CONFIG_DIR / "mock_llm.json",
++    "vllm": LLM_CONFIG_DIR / "local_vllm_qwen32b_8003.json",
++    "local_vllm_qwen32b_8003": LLM_CONFIG_DIR / "local_vllm_qwen32b_8003.json",
++    "official": LLM_CONFIG_DIR / "official_openai.json",
++    "official_openai": LLM_CONFIG_DIR / "official_openai.json",
++    "private_pool": LLM_CONFIG_DIR / "private_pool_openai_compatible.json",
++    "private_pool_openai_compatible": LLM_CONFIG_DIR / "private_pool_openai_compatible.json",
++    "ollama": LLM_CONFIG_DIR / "local_ollama.json",
++    "local_ollama": LLM_CONFIG_DIR / "local_ollama.json",
++}
++
++
++def _normalize_messages(messages: Union[str, Sequence[Union[Message, Mapping[str, str]]]]) -> list[dict[str, str]]:
++    if isinstance(messages, str):
++        return [{"role": "user", "content": messages}]
++
++    normalized = []
++    for message in messages:
++        if isinstance(message, Mapping):
++            role = str(message.get("role") or "user")
++            content = str(message.get("content") or "")
++        else:
++            role = str(getattr(message, "role", "user"))
++            content = str(getattr(message, "content", ""))
++        normalized.append({"role": role, "content": content})
++    return normalized
++
++
++def _resolve_config_path(model_name: str | None) -> Path:
++    env_config = os.getenv("GDESIGNER_LLM_CONFIG")
++    if env_config:
++        return Path(env_config).expanduser()
++
++    if model_name:
++        candidate = Path(model_name).expanduser()
++        if candidate.suffix == ".json":
++            return candidate
++        if model_name in LLM_CONFIG_ALIASES:
++            return LLM_CONFIG_ALIASES[model_name]
++
++    valid = ", ".join(sorted(LLM_CONFIG_ALIASES))
++    raise ValueError(
++        "GDesigner LLM config is not set. Set GDESIGNER_LLM_CONFIG to a "
++        "shared_utils/llm_configs/*.json file, or pass --llm_name as one of: "
++        f"{valid}"
++    )
++
++
++def _resolve_max_tokens(value: Optional[int]) -> Optional[int]:
++    env_value = os.getenv("GDESIGNER_LLM_MAX_TOKENS")
++    if env_value:
++        cap = int(env_value)
++        return min(value, cap) if value is not None else cap
++    return value
++
++
++@LLMRegistry.register("GPTChat")
+ class GPTChat(LLM):
+ 
+     def __init__(self, model_name: str):
+-        self.model_name = model_name
++        self.requested_model_name = model_name
++        config_path = _resolve_config_path(model_name)
++        self.client = LLMClient.from_config(config_path)
+ 
+     async def agen(
+         self,
+@@ -59,15 +92,21 @@ class GPTChat(LLM):
+ 
+         if max_tokens is None:
+             max_tokens = self.DEFAULT_MAX_TOKENS
++        max_tokens = _resolve_max_tokens(max_tokens)
+         if temperature is None:
+             temperature = self.DEFAULT_TEMPERATURE
+         if num_comps is None:
+             num_comps = self.DEFUALT_NUM_COMPLETIONS
+-        
+-        if isinstance(messages, str):
+-            messages = [Message(role="user", content=messages)]
+-        return await achat(self.model_name,messages)
+-    
++        if num_comps != 1:
++            raise ValueError("GDesigner unified LLM wrapper currently supports only one completion.")
++
++        response = await self.client.agenerate(
++            _normalize_messages(messages),
++            max_tokens=max_tokens,
++            temperature=temperature,
++        )
++        return response.text
++
+     def gen(
+         self,
+         messages: List[Message],
+@@ -75,4 +114,19 @@ class GPTChat(LLM):
+         temperature: Optional[float] = None,
+         num_comps: Optional[int] = None,
+     ) -> Union[List[str], str]:
+-        pass
+\ No newline at end of file
++        if max_tokens is None:
++            max_tokens = self.DEFAULT_MAX_TOKENS
++        max_tokens = _resolve_max_tokens(max_tokens)
++        if temperature is None:
++            temperature = self.DEFAULT_TEMPERATURE
++        if num_comps is None:
++            num_comps = self.DEFUALT_NUM_COMPLETIONS
++        if num_comps != 1:
++            raise ValueError("GDesigner unified LLM wrapper currently supports only one completion.")
++
++        response = self.client.generate(
++            _normalize_messages(messages),
++            max_tokens=max_tokens,
++            temperature=temperature,
++        )
++        return response.text
+diff --git a/GDesigner/llm/llm_registry.py b/GDesigner/llm/llm_registry.py
+index 4d85810..47ed7c0 100644
+--- a/GDesigner/llm/llm_registry.py
++++ b/GDesigner/llm/llm_registry.py
+@@ -1,15 +1,17 @@
+ from typing import Optional
+-from class_registry import ClassRegistry
+ 
+ from GDesigner.llm.llm import LLM
+ 
+ 
+ class LLMRegistry:
+-    registry = ClassRegistry()
++    registry = {}
+ 
+     @classmethod
+-    def register(cls, *args, **kwargs):
+-        return cls.registry.register(*args, **kwargs)
++    def register(cls, name: str):
++        def decorator(model_cls):
++            cls.registry[name] = model_cls
++            return model_cls
++        return decorator
+     
+     @classmethod
+     def keys(cls):
+@@ -18,11 +20,11 @@ class LLMRegistry:
+     @classmethod
+     def get(cls, model_name: Optional[str] = None) -> LLM:
+         if model_name is None or model_name=="":
+-            model_name = "gpt-4o"
++            model_name = "config"
+ 
+         if model_name == 'mock':
+-            model = cls.registry.get(model_name)
++            model = cls.registry[model_name]()
+         else: # any version of GPTChat like "gpt-4o"
+-            model = cls.registry.get('GPTChat', model_name)
++            model = cls.registry['GPTChat'](model_name)
+ 
+         return model
+diff --git a/GDesigner/llm/profile_embedding.py b/GDesigner/llm/profile_embedding.py
+index 6668abe..3956d60 100644
+--- a/GDesigner/llm/profile_embedding.py
++++ b/GDesigner/llm/profile_embedding.py
+@@ -1,7 +1,21 @@
+-from sentence_transformers import SentenceTransformer
++import hashlib
++import os
++
++import numpy as np
+ 
+ 
+ def get_sentence_embedding(sentence):
+-    model = SentenceTransformer('sentence-transformers/all-MiniLM-L6-v2')
++    if os.getenv("GDESIGNER_USE_MOCK_EMBEDDINGS") == "1":
++        return _mock_embedding(sentence)
++    from sentence_transformers import SentenceTransformer
++
++    model_name = os.getenv("GDESIGNER_SENTENCE_TRANSFORMER_MODEL", "sentence-transformers/all-MiniLM-L6-v2")
++    model = SentenceTransformer(model_name)
+     embeddings = model.encode(sentence)
+     return embeddings
++
++
++def _mock_embedding(sentence, dim=384):
++    digest = hashlib.sha256(str(sentence).encode("utf-8")).digest()
++    values = np.frombuffer((digest * ((dim // len(digest)) + 1))[:dim], dtype=np.uint8)
++    return (values.astype(np.float32) / 127.5) - 1.0
+diff --git a/GDesigner/prompt/prompt_set_registry.py b/GDesigner/prompt/prompt_set_registry.py
+index 9ed6230..4388c93 100644
+--- a/GDesigner/prompt/prompt_set_registry.py
++++ b/GDesigner/prompt/prompt_set_registry.py
+@@ -1,14 +1,16 @@
+ from typing import Type
+-from class_registry import ClassRegistry
+ 
+ from GDesigner.prompt.prompt_set import PromptSet
+ 
+ class PromptSetRegistry:
+-    registry = ClassRegistry()
++    registry = {}
+ 
+     @classmethod
+-    def register(cls, *args, **kwargs):
+-        return cls.registry.register(*args, **kwargs)
++    def register(cls, name: str):
++        def decorator(prompt_set_cls):
++            cls.registry[name] = prompt_set_cls
++            return prompt_set_cls
++        return decorator
+     
+     @classmethod
+     def keys(cls):
+@@ -16,8 +18,8 @@ class PromptSetRegistry:
+ 
+     @classmethod
+     def get(cls, name: str, *args, **kwargs) -> PromptSet:
+-        return cls.registry.get(name, *args, **kwargs)
++        return cls.registry[name](*args, **kwargs)
+ 
+     @classmethod
+     def get_class(cls, name: str) -> Type:
+-        return cls.registry.get_class(name)
++        return cls.registry[name]

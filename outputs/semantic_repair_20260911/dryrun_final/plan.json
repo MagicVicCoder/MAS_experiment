@@ -1,0 +1,1511 @@
+{
+  "schema_version": 1,
+  "argv": [
+    "shared_utils/eval/scripts/run_semantic.py",
+    "--dry-run",
+    "--output",
+    "outputs/semantic_repair_20260911/dryrun_final",
+    "--limit",
+    "3"
+  ],
+  "protocol": {
+    "model": "Qwen/Qwen2.5-32B-Instruct",
+    "snapshot": "5ede1c97bbab6ce5cda5812749b4c0bdf79b18dd",
+    "temperature": 0,
+    "top_p": 1,
+    "max_tokens": 512,
+    "agents": 4,
+    "rounds": 3,
+    "seed": 42,
+    "embedding_model": "/data/users/zjj/tracer/models/all-MiniLM-L6-v2",
+    "failure_denominator": "all planned sample IDs",
+    "hotpotqa_scorer": "official_answer_EM_F1",
+    "humaneval_scorer": "EvalPlus pass@1 base AND plus",
+    "moc_summary": "qwen32b_fallback_due_gemma_unavailable"
+  },
+  "phase": "eval",
+  "dry_run": true,
+  "llm_calls": 0,
+  "method_config": "/data/users/zjj/tracer/experiments/shared_utils/eval/configs/semantic_v1.json",
+  "method_config_sha256": "7ca87a2a75f4390ed0dc7815882964603848b807bef11d06b63d27b57ddaa411",
+  "llm_config": "/data/users/zjj/tracer/experiments/shared_utils/llm_configs/qwen32b_semantic_v1.json",
+  "llm_config_sha256": "9463ce5ef9d4c09be9931499c411a56d50b360cc3b123b3f209a1b6d0765b097",
+  "combinations": [
+    {
+      "method": "agp",
+      "dataset": "mmlu",
+      "phase": "eval",
+      "settings": {
+        "checkpoint": "AGP/model_general_reasoning.pth",
+        "optimized_spatial": true
+      },
+      "agents": 4,
+      "rounds": 3,
+      "sample_manifest": "/data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/mmlu_sample_ids.json",
+      "request": "/data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/agp/mmlu/request.json",
+      "command": [
+        "/data/users/zjj/tracer/experiments/AGP/.conda_env/bin/python",
+        "/data/users/zjj/tracer/experiments/shared_utils/eval/repo_entrypoints/agp_run_one.py",
+        "--input",
+        "/data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/agp/mmlu/request.json",
+        "--output",
+        "/data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/agp/mmlu/result.json",
+        "--repo-root",
+        "/data/users/zjj/tracer/experiments/AGP",
+        "--experiments-root",
+        "/data/users/zjj/tracer/experiments"
+      ],
+      "shell_command": "/data/users/zjj/tracer/experiments/AGP/.conda_env/bin/python /data/users/zjj/tracer/experiments/shared_utils/eval/repo_entrypoints/agp_run_one.py --input /data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/agp/mmlu/request.json --output /data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/agp/mmlu/result.json --repo-root /data/users/zjj/tracer/experiments/AGP --experiments-root /data/users/zjj/tracer/experiments",
+      "status": "needs_preflight",
+      "blockers": [
+        "verify vLLM service process uses pinned Qwen snapshot and supports prompt + 512 tokens"
+      ],
+      "planned_cases": 3
+    },
+    {
+      "method": "agentprune",
+      "dataset": "mmlu",
+      "phase": "eval",
+      "settings": {
+        "checkpoint": "outputs/controllers/agentprune/{dataset}.pt",
+        "optimized_spatial": true,
+        "optimized_temporal": true,
+        "lr": 0.1,
+        "num_iterations": 10,
+        "batch_size": 4,
+        "imp_per_iterations": 5,
+        "pruning_rate": 0.25,
+        "training_manifest": "outputs/manifests/gsm8k_train.json"
+      },
+      "agents": 4,
+      "rounds": 3,
+      "sample_manifest": "/data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/mmlu_sample_ids.json",
+      "request": "/data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/agentprune/mmlu/request.json",
+      "command": [
+        "/data/users/zjj/tracer/experiments/AgentPrune/.conda_env/bin/python",
+        "/data/users/zjj/tracer/experiments/shared_utils/eval/repo_entrypoints/agentprune_run_one.py",
+        "--input",
+        "/data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/agentprune/mmlu/request.json",
+        "--output",
+        "/data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/agentprune/mmlu/result.json",
+        "--repo-root",
+        "/data/users/zjj/tracer/experiments/AgentPrune",
+        "--experiments-root",
+        "/data/users/zjj/tracer/experiments"
+      ],
+      "shell_command": "/data/users/zjj/tracer/experiments/AgentPrune/.conda_env/bin/python /data/users/zjj/tracer/experiments/shared_utils/eval/repo_entrypoints/agentprune_run_one.py --input /data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/agentprune/mmlu/request.json --output /data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/agentprune/mmlu/result.json --repo-root /data/users/zjj/tracer/experiments/AgentPrune --experiments-root /data/users/zjj/tracer/experiments",
+      "status": "needs_preflight",
+      "blockers": [
+        "trained controller missing: /data/users/zjj/tracer/experiments/outputs/controllers/agentprune/mmlu.pt",
+        "verify vLLM service process uses pinned Qwen snapshot and supports prompt + 512 tokens"
+      ],
+      "planned_cases": 3
+    },
+    {
+      "method": "moc",
+      "dataset": "mmlu",
+      "phase": "eval",
+      "settings": {
+        "topology": "Random",
+        "edge_density": 0.7,
+        "random_dag_seed": 42,
+        "neighbor_hops": 2,
+        "use_neighbor_summary": true,
+        "summary_config": "shared_utils/llm_configs/qwen32b_semantic_v1.json",
+        "ism_r": 1.0,
+        "ism_epsilon": 0.01,
+        "ism_kppa": 45,
+        "summary_model": "Qwen/Qwen2.5-32B-Instruct",
+        "summary_note": "Official gemma2:9b unavailable on server; Qwen snapshot used explicitly as a fallback."
+      },
+      "agents": 4,
+      "rounds": 3,
+      "sample_manifest": "/data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/mmlu_sample_ids.json",
+      "request": "/data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/moc/mmlu/request.json",
+      "command": [
+        "/data/users/zjj/tracer/experiments/MOC/.conda_env/bin/python",
+        "/data/users/zjj/tracer/experiments/shared_utils/eval/repo_entrypoints/moc_run_one.py",
+        "--input",
+        "/data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/moc/mmlu/request.json",
+        "--output",
+        "/data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/moc/mmlu/result.json",
+        "--repo-root",
+        "/data/users/zjj/tracer/experiments/MOC",
+        "--experiments-root",
+        "/data/users/zjj/tracer/experiments"
+      ],
+      "shell_command": "/data/users/zjj/tracer/experiments/MOC/.conda_env/bin/python /data/users/zjj/tracer/experiments/shared_utils/eval/repo_entrypoints/moc_run_one.py --input /data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/moc/mmlu/request.json --output /data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/moc/mmlu/result.json --repo-root /data/users/zjj/tracer/experiments/MOC --experiments-root /data/users/zjj/tracer/experiments",
+      "status": "needs_preflight",
+      "blockers": [
+        "verify gemma2:9b service, pin its digest, and run summarizer preflight before real eval",
+        "verify vLLM service process uses pinned Qwen snapshot and supports prompt + 512 tokens"
+      ],
+      "planned_cases": 3
+    },
+    {
+      "method": "gdesigner",
+      "dataset": "mmlu",
+      "phase": "eval",
+      "settings": {
+        "checkpoint": "outputs/controllers/gdesigner/{dataset}.pt",
+        "optimized_spatial": true,
+        "optimized_temporal": false,
+        "lr": 0.1,
+        "num_iterations": 10,
+        "batch_size": 4,
+        "training_manifest": "outputs/manifests/gsm8k_train.json",
+        "optimizer_parameters": [
+          "gcn"
+        ],
+        "save_parameters": [
+          "gcn",
+          "mlp"
+        ]
+      },
+      "agents": 4,
+      "rounds": 3,
+      "sample_manifest": "/data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/mmlu_sample_ids.json",
+      "request": "/data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/gdesigner/mmlu/request.json",
+      "command": [
+        "/data/users/zjj/tracer/experiments/GDesigner/.conda_env/bin/python",
+        "/data/users/zjj/tracer/experiments/shared_utils/eval/repo_entrypoints/gdesigner_run_one.py",
+        "--input",
+        "/data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/gdesigner/mmlu/request.json",
+        "--output",
+        "/data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/gdesigner/mmlu/result.json",
+        "--repo-root",
+        "/data/users/zjj/tracer/experiments/GDesigner",
+        "--experiments-root",
+        "/data/users/zjj/tracer/experiments"
+      ],
+      "shell_command": "/data/users/zjj/tracer/experiments/GDesigner/.conda_env/bin/python /data/users/zjj/tracer/experiments/shared_utils/eval/repo_entrypoints/gdesigner_run_one.py --input /data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/gdesigner/mmlu/request.json --output /data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/gdesigner/mmlu/result.json --repo-root /data/users/zjj/tracer/experiments/GDesigner --experiments-root /data/users/zjj/tracer/experiments",
+      "status": "needs_preflight",
+      "blockers": [
+        "trained controller missing: /data/users/zjj/tracer/experiments/outputs/controllers/gdesigner/mmlu.pt",
+        "verify vLLM service process uses pinned Qwen snapshot and supports prompt + 512 tokens"
+      ],
+      "planned_cases": 3
+    },
+    {
+      "method": "dylan",
+      "dataset": "mmlu",
+      "phase": "eval",
+      "settings": {
+        "roles": [
+          "Economist",
+          "Doctor",
+          "Lawyer",
+          "Mathematician",
+          "Psychologist",
+          "Programmer",
+          "Historian"
+        ],
+        "role_source": "code/MMLU/exp_mmlu.sh full seven-role pool; importance selection retained"
+      },
+      "agents": 7,
+      "rounds": 3,
+      "sample_manifest": "/data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/mmlu_sample_ids.json",
+      "request": "/data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/dylan/mmlu/request.json",
+      "command": [
+        "/data/users/zjj/tracer/experiments/DyLAN/.conda_env/bin/python",
+        "/data/users/zjj/tracer/experiments/shared_utils/eval/repo_entrypoints/dylan_run_one.py",
+        "--input",
+        "/data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/dylan/mmlu/request.json",
+        "--output",
+        "/data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/dylan/mmlu/result.json",
+        "--repo-root",
+        "/data/users/zjj/tracer/experiments/DyLAN",
+        "--experiments-root",
+        "/data/users/zjj/tracer/experiments"
+      ],
+      "shell_command": "/data/users/zjj/tracer/experiments/DyLAN/.conda_env/bin/python /data/users/zjj/tracer/experiments/shared_utils/eval/repo_entrypoints/dylan_run_one.py --input /data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/dylan/mmlu/request.json --output /data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/dylan/mmlu/result.json --repo-root /data/users/zjj/tracer/experiments/DyLAN --experiments-root /data/users/zjj/tracer/experiments",
+      "status": "needs_preflight",
+      "blockers": [
+        "verify vLLM service process uses pinned Qwen snapshot and supports prompt + 512 tokens"
+      ],
+      "planned_cases": 3
+    },
+    {
+      "method": "dala",
+      "dataset": "mmlu",
+      "phase": "eval",
+      "settings": {
+        "checkpoint": "outputs/controllers/dala/{dataset}.pt",
+        "lr": 0.01,
+        "num_iterations": 10,
+        "batch_size": 4,
+        "training_manifest": "outputs/manifests/gsm8k_train.json",
+        "mechanism": "second_price",
+        "top_k": 1,
+        "budget": 1024,
+        "alpha_training": "lognormal_REINFORCE_repaired",
+        "exploration_std": 0.1
+      },
+      "agents": 4,
+      "rounds": 3,
+      "sample_manifest": "/data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/mmlu_sample_ids.json",
+      "request": "/data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/dala/mmlu/request.json",
+      "command": [
+        "/data/users/zjj/tracer/experiments/Cost-Effective-Communication/.conda_env/bin/python",
+        "/data/users/zjj/tracer/experiments/shared_utils/eval/repo_entrypoints/dala_run_one.py",
+        "--input",
+        "/data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/dala/mmlu/request.json",
+        "--output",
+        "/data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/dala/mmlu/result.json",
+        "--repo-root",
+        "/data/users/zjj/tracer/experiments/Cost-Effective-Communication",
+        "--experiments-root",
+        "/data/users/zjj/tracer/experiments"
+      ],
+      "shell_command": "/data/users/zjj/tracer/experiments/Cost-Effective-Communication/.conda_env/bin/python /data/users/zjj/tracer/experiments/shared_utils/eval/repo_entrypoints/dala_run_one.py --input /data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/dala/mmlu/request.json --output /data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/dala/mmlu/result.json --repo-root /data/users/zjj/tracer/experiments/Cost-Effective-Communication --experiments-root /data/users/zjj/tracer/experiments",
+      "status": "needs_preflight",
+      "blockers": [
+        "trained controller missing: /data/users/zjj/tracer/experiments/outputs/controllers/dala/mmlu.pt",
+        "verify vLLM service process uses pinned Qwen snapshot and supports prompt + 512 tokens"
+      ],
+      "planned_cases": 3
+    },
+    {
+      "method": "agp",
+      "dataset": "mmlu_pro",
+      "phase": "eval",
+      "settings": {
+        "checkpoint": "AGP/model_general_reasoning.pth",
+        "optimized_spatial": true
+      },
+      "agents": 4,
+      "rounds": 3,
+      "sample_manifest": "/data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/mmlu_pro_sample_ids.json",
+      "request": "/data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/agp/mmlu_pro/request.json",
+      "command": [
+        "/data/users/zjj/tracer/experiments/AGP/.conda_env/bin/python",
+        "/data/users/zjj/tracer/experiments/shared_utils/eval/repo_entrypoints/agp_run_one.py",
+        "--input",
+        "/data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/agp/mmlu_pro/request.json",
+        "--output",
+        "/data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/agp/mmlu_pro/result.json",
+        "--repo-root",
+        "/data/users/zjj/tracer/experiments/AGP",
+        "--experiments-root",
+        "/data/users/zjj/tracer/experiments"
+      ],
+      "shell_command": "/data/users/zjj/tracer/experiments/AGP/.conda_env/bin/python /data/users/zjj/tracer/experiments/shared_utils/eval/repo_entrypoints/agp_run_one.py --input /data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/agp/mmlu_pro/request.json --output /data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/agp/mmlu_pro/result.json --repo-root /data/users/zjj/tracer/experiments/AGP --experiments-root /data/users/zjj/tracer/experiments",
+      "status": "needs_preflight",
+      "blockers": [
+        "verify vLLM service process uses pinned Qwen snapshot and supports prompt + 512 tokens"
+      ],
+      "planned_cases": 3
+    },
+    {
+      "method": "agentprune",
+      "dataset": "mmlu_pro",
+      "phase": "eval",
+      "settings": {
+        "checkpoint": "outputs/controllers/agentprune/{dataset}.pt",
+        "optimized_spatial": true,
+        "optimized_temporal": true,
+        "lr": 0.1,
+        "num_iterations": 10,
+        "batch_size": 4,
+        "imp_per_iterations": 5,
+        "pruning_rate": 0.25,
+        "training_manifest": "outputs/manifests/gsm8k_train.json"
+      },
+      "agents": 4,
+      "rounds": 3,
+      "sample_manifest": "/data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/mmlu_pro_sample_ids.json",
+      "request": "/data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/agentprune/mmlu_pro/request.json",
+      "command": [
+        "/data/users/zjj/tracer/experiments/AgentPrune/.conda_env/bin/python",
+        "/data/users/zjj/tracer/experiments/shared_utils/eval/repo_entrypoints/agentprune_run_one.py",
+        "--input",
+        "/data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/agentprune/mmlu_pro/request.json",
+        "--output",
+        "/data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/agentprune/mmlu_pro/result.json",
+        "--repo-root",
+        "/data/users/zjj/tracer/experiments/AgentPrune",
+        "--experiments-root",
+        "/data/users/zjj/tracer/experiments"
+      ],
+      "shell_command": "/data/users/zjj/tracer/experiments/AgentPrune/.conda_env/bin/python /data/users/zjj/tracer/experiments/shared_utils/eval/repo_entrypoints/agentprune_run_one.py --input /data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/agentprune/mmlu_pro/request.json --output /data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/agentprune/mmlu_pro/result.json --repo-root /data/users/zjj/tracer/experiments/AgentPrune --experiments-root /data/users/zjj/tracer/experiments",
+      "status": "needs_preflight",
+      "blockers": [
+        "trained controller missing: /data/users/zjj/tracer/experiments/outputs/controllers/agentprune/mmlu_pro.pt",
+        "verify vLLM service process uses pinned Qwen snapshot and supports prompt + 512 tokens"
+      ],
+      "planned_cases": 3
+    },
+    {
+      "method": "moc",
+      "dataset": "mmlu_pro",
+      "phase": "eval",
+      "settings": {
+        "topology": "Random",
+        "edge_density": 0.7,
+        "random_dag_seed": 42,
+        "neighbor_hops": 2,
+        "use_neighbor_summary": true,
+        "summary_config": "shared_utils/llm_configs/qwen32b_semantic_v1.json",
+        "ism_r": 1.0,
+        "ism_epsilon": 0.01,
+        "ism_kppa": 45,
+        "summary_model": "Qwen/Qwen2.5-32B-Instruct",
+        "summary_note": "Official gemma2:9b unavailable on server; Qwen snapshot used explicitly as a fallback."
+      },
+      "agents": 4,
+      "rounds": 3,
+      "sample_manifest": "/data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/mmlu_pro_sample_ids.json",
+      "request": "/data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/moc/mmlu_pro/request.json",
+      "command": [
+        "/data/users/zjj/tracer/experiments/MOC/.conda_env/bin/python",
+        "/data/users/zjj/tracer/experiments/shared_utils/eval/repo_entrypoints/moc_run_one.py",
+        "--input",
+        "/data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/moc/mmlu_pro/request.json",
+        "--output",
+        "/data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/moc/mmlu_pro/result.json",
+        "--repo-root",
+        "/data/users/zjj/tracer/experiments/MOC",
+        "--experiments-root",
+        "/data/users/zjj/tracer/experiments"
+      ],
+      "shell_command": "/data/users/zjj/tracer/experiments/MOC/.conda_env/bin/python /data/users/zjj/tracer/experiments/shared_utils/eval/repo_entrypoints/moc_run_one.py --input /data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/moc/mmlu_pro/request.json --output /data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/moc/mmlu_pro/result.json --repo-root /data/users/zjj/tracer/experiments/MOC --experiments-root /data/users/zjj/tracer/experiments",
+      "status": "needs_preflight",
+      "blockers": [
+        "verify gemma2:9b service, pin its digest, and run summarizer preflight before real eval",
+        "verify vLLM service process uses pinned Qwen snapshot and supports prompt + 512 tokens"
+      ],
+      "planned_cases": 3
+    },
+    {
+      "method": "gdesigner",
+      "dataset": "mmlu_pro",
+      "phase": "eval",
+      "settings": {
+        "checkpoint": "outputs/controllers/gdesigner/{dataset}.pt",
+        "optimized_spatial": true,
+        "optimized_temporal": false,
+        "lr": 0.1,
+        "num_iterations": 10,
+        "batch_size": 4,
+        "training_manifest": "outputs/manifests/gsm8k_train.json",
+        "optimizer_parameters": [
+          "gcn"
+        ],
+        "save_parameters": [
+          "gcn",
+          "mlp"
+        ]
+      },
+      "agents": 4,
+      "rounds": 3,
+      "sample_manifest": "/data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/mmlu_pro_sample_ids.json",
+      "request": "/data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/gdesigner/mmlu_pro/request.json",
+      "command": [
+        "/data/users/zjj/tracer/experiments/GDesigner/.conda_env/bin/python",
+        "/data/users/zjj/tracer/experiments/shared_utils/eval/repo_entrypoints/gdesigner_run_one.py",
+        "--input",
+        "/data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/gdesigner/mmlu_pro/request.json",
+        "--output",
+        "/data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/gdesigner/mmlu_pro/result.json",
+        "--repo-root",
+        "/data/users/zjj/tracer/experiments/GDesigner",
+        "--experiments-root",
+        "/data/users/zjj/tracer/experiments"
+      ],
+      "shell_command": "/data/users/zjj/tracer/experiments/GDesigner/.conda_env/bin/python /data/users/zjj/tracer/experiments/shared_utils/eval/repo_entrypoints/gdesigner_run_one.py --input /data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/gdesigner/mmlu_pro/request.json --output /data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/gdesigner/mmlu_pro/result.json --repo-root /data/users/zjj/tracer/experiments/GDesigner --experiments-root /data/users/zjj/tracer/experiments",
+      "status": "needs_preflight",
+      "blockers": [
+        "trained controller missing: /data/users/zjj/tracer/experiments/outputs/controllers/gdesigner/mmlu_pro.pt",
+        "verify vLLM service process uses pinned Qwen snapshot and supports prompt + 512 tokens"
+      ],
+      "planned_cases": 3
+    },
+    {
+      "method": "dylan",
+      "dataset": "mmlu_pro",
+      "phase": "eval",
+      "settings": {
+        "roles": [
+          "Economist",
+          "Doctor",
+          "Lawyer",
+          "Mathematician",
+          "Psychologist",
+          "Programmer",
+          "Historian"
+        ],
+        "role_source": "MMLU seven-role pool transferred to MMLU-Pro (extension)"
+      },
+      "agents": 7,
+      "rounds": 3,
+      "sample_manifest": "/data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/mmlu_pro_sample_ids.json",
+      "request": "/data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/dylan/mmlu_pro/request.json",
+      "command": [
+        "/data/users/zjj/tracer/experiments/DyLAN/.conda_env/bin/python",
+        "/data/users/zjj/tracer/experiments/shared_utils/eval/repo_entrypoints/dylan_run_one.py",
+        "--input",
+        "/data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/dylan/mmlu_pro/request.json",
+        "--output",
+        "/data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/dylan/mmlu_pro/result.json",
+        "--repo-root",
+        "/data/users/zjj/tracer/experiments/DyLAN",
+        "--experiments-root",
+        "/data/users/zjj/tracer/experiments"
+      ],
+      "shell_command": "/data/users/zjj/tracer/experiments/DyLAN/.conda_env/bin/python /data/users/zjj/tracer/experiments/shared_utils/eval/repo_entrypoints/dylan_run_one.py --input /data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/dylan/mmlu_pro/request.json --output /data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/dylan/mmlu_pro/result.json --repo-root /data/users/zjj/tracer/experiments/DyLAN --experiments-root /data/users/zjj/tracer/experiments",
+      "status": "needs_preflight",
+      "blockers": [
+        "verify vLLM service process uses pinned Qwen snapshot and supports prompt + 512 tokens"
+      ],
+      "planned_cases": 3
+    },
+    {
+      "method": "dala",
+      "dataset": "mmlu_pro",
+      "phase": "eval",
+      "settings": {
+        "checkpoint": "outputs/controllers/dala/{dataset}.pt",
+        "lr": 0.01,
+        "num_iterations": 10,
+        "batch_size": 4,
+        "training_manifest": "outputs/manifests/gsm8k_train.json",
+        "mechanism": "second_price",
+        "top_k": 1,
+        "budget": 1024,
+        "alpha_training": "lognormal_REINFORCE_repaired",
+        "exploration_std": 0.1
+      },
+      "agents": 4,
+      "rounds": 3,
+      "sample_manifest": "/data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/mmlu_pro_sample_ids.json",
+      "request": "/data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/dala/mmlu_pro/request.json",
+      "command": [
+        "/data/users/zjj/tracer/experiments/Cost-Effective-Communication/.conda_env/bin/python",
+        "/data/users/zjj/tracer/experiments/shared_utils/eval/repo_entrypoints/dala_run_one.py",
+        "--input",
+        "/data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/dala/mmlu_pro/request.json",
+        "--output",
+        "/data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/dala/mmlu_pro/result.json",
+        "--repo-root",
+        "/data/users/zjj/tracer/experiments/Cost-Effective-Communication",
+        "--experiments-root",
+        "/data/users/zjj/tracer/experiments"
+      ],
+      "shell_command": "/data/users/zjj/tracer/experiments/Cost-Effective-Communication/.conda_env/bin/python /data/users/zjj/tracer/experiments/shared_utils/eval/repo_entrypoints/dala_run_one.py --input /data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/dala/mmlu_pro/request.json --output /data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/dala/mmlu_pro/result.json --repo-root /data/users/zjj/tracer/experiments/Cost-Effective-Communication --experiments-root /data/users/zjj/tracer/experiments",
+      "status": "needs_preflight",
+      "blockers": [
+        "trained controller missing: /data/users/zjj/tracer/experiments/outputs/controllers/dala/mmlu_pro.pt",
+        "verify vLLM service process uses pinned Qwen snapshot and supports prompt + 512 tokens"
+      ],
+      "planned_cases": 3
+    },
+    {
+      "method": "agp",
+      "dataset": "gsm8k",
+      "phase": "eval",
+      "settings": {
+        "checkpoint": "AGP/model_math_reasoning.pth",
+        "optimized_spatial": true
+      },
+      "agents": 4,
+      "rounds": 3,
+      "sample_manifest": "/data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/gsm8k_sample_ids.json",
+      "request": "/data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/agp/gsm8k/request.json",
+      "command": [
+        "/data/users/zjj/tracer/experiments/AGP/.conda_env/bin/python",
+        "/data/users/zjj/tracer/experiments/shared_utils/eval/repo_entrypoints/agp_run_one.py",
+        "--input",
+        "/data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/agp/gsm8k/request.json",
+        "--output",
+        "/data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/agp/gsm8k/result.json",
+        "--repo-root",
+        "/data/users/zjj/tracer/experiments/AGP",
+        "--experiments-root",
+        "/data/users/zjj/tracer/experiments"
+      ],
+      "shell_command": "/data/users/zjj/tracer/experiments/AGP/.conda_env/bin/python /data/users/zjj/tracer/experiments/shared_utils/eval/repo_entrypoints/agp_run_one.py --input /data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/agp/gsm8k/request.json --output /data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/agp/gsm8k/result.json --repo-root /data/users/zjj/tracer/experiments/AGP --experiments-root /data/users/zjj/tracer/experiments",
+      "status": "needs_preflight",
+      "blockers": [
+        "verify vLLM service process uses pinned Qwen snapshot and supports prompt + 512 tokens"
+      ],
+      "planned_cases": 3
+    },
+    {
+      "method": "agentprune",
+      "dataset": "gsm8k",
+      "phase": "eval",
+      "settings": {
+        "checkpoint": "outputs/controllers/agentprune/{dataset}.pt",
+        "optimized_spatial": true,
+        "optimized_temporal": true,
+        "lr": 0.1,
+        "num_iterations": 10,
+        "batch_size": 4,
+        "imp_per_iterations": 5,
+        "pruning_rate": 0.25,
+        "training_manifest": "outputs/manifests/gsm8k_train.json"
+      },
+      "agents": 4,
+      "rounds": 3,
+      "sample_manifest": "/data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/gsm8k_sample_ids.json",
+      "request": "/data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/agentprune/gsm8k/request.json",
+      "command": [
+        "/data/users/zjj/tracer/experiments/AgentPrune/.conda_env/bin/python",
+        "/data/users/zjj/tracer/experiments/shared_utils/eval/repo_entrypoints/agentprune_run_one.py",
+        "--input",
+        "/data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/agentprune/gsm8k/request.json",
+        "--output",
+        "/data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/agentprune/gsm8k/result.json",
+        "--repo-root",
+        "/data/users/zjj/tracer/experiments/AgentPrune",
+        "--experiments-root",
+        "/data/users/zjj/tracer/experiments"
+      ],
+      "shell_command": "/data/users/zjj/tracer/experiments/AgentPrune/.conda_env/bin/python /data/users/zjj/tracer/experiments/shared_utils/eval/repo_entrypoints/agentprune_run_one.py --input /data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/agentprune/gsm8k/request.json --output /data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/agentprune/gsm8k/result.json --repo-root /data/users/zjj/tracer/experiments/AgentPrune --experiments-root /data/users/zjj/tracer/experiments",
+      "status": "needs_preflight",
+      "blockers": [
+        "trained controller missing: /data/users/zjj/tracer/experiments/outputs/controllers/agentprune/gsm8k.pt",
+        "verify vLLM service process uses pinned Qwen snapshot and supports prompt + 512 tokens"
+      ],
+      "planned_cases": 3
+    },
+    {
+      "method": "moc",
+      "dataset": "gsm8k",
+      "phase": "eval",
+      "settings": {
+        "topology": "Random",
+        "edge_density": 0.7,
+        "random_dag_seed": 42,
+        "neighbor_hops": 2,
+        "use_neighbor_summary": true,
+        "summary_config": "shared_utils/llm_configs/qwen32b_semantic_v1.json",
+        "ism_r": 1.0,
+        "ism_epsilon": 0.01,
+        "ism_kppa": 45,
+        "summary_model": "Qwen/Qwen2.5-32B-Instruct",
+        "summary_note": "Official gemma2:9b unavailable on server; Qwen snapshot used explicitly as a fallback."
+      },
+      "agents": 4,
+      "rounds": 3,
+      "sample_manifest": "/data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/gsm8k_sample_ids.json",
+      "request": "/data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/moc/gsm8k/request.json",
+      "command": [
+        "/data/users/zjj/tracer/experiments/MOC/.conda_env/bin/python",
+        "/data/users/zjj/tracer/experiments/shared_utils/eval/repo_entrypoints/moc_run_one.py",
+        "--input",
+        "/data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/moc/gsm8k/request.json",
+        "--output",
+        "/data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/moc/gsm8k/result.json",
+        "--repo-root",
+        "/data/users/zjj/tracer/experiments/MOC",
+        "--experiments-root",
+        "/data/users/zjj/tracer/experiments"
+      ],
+      "shell_command": "/data/users/zjj/tracer/experiments/MOC/.conda_env/bin/python /data/users/zjj/tracer/experiments/shared_utils/eval/repo_entrypoints/moc_run_one.py --input /data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/moc/gsm8k/request.json --output /data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/moc/gsm8k/result.json --repo-root /data/users/zjj/tracer/experiments/MOC --experiments-root /data/users/zjj/tracer/experiments",
+      "status": "needs_preflight",
+      "blockers": [
+        "verify gemma2:9b service, pin its digest, and run summarizer preflight before real eval",
+        "verify vLLM service process uses pinned Qwen snapshot and supports prompt + 512 tokens"
+      ],
+      "planned_cases": 3
+    },
+    {
+      "method": "gdesigner",
+      "dataset": "gsm8k",
+      "phase": "eval",
+      "settings": {
+        "checkpoint": "outputs/controllers/gdesigner/{dataset}.pt",
+        "optimized_spatial": true,
+        "optimized_temporal": false,
+        "lr": 0.1,
+        "num_iterations": 10,
+        "batch_size": 4,
+        "training_manifest": "outputs/manifests/gsm8k_train.json",
+        "optimizer_parameters": [
+          "gcn"
+        ],
+        "save_parameters": [
+          "gcn",
+          "mlp"
+        ]
+      },
+      "agents": 4,
+      "rounds": 3,
+      "sample_manifest": "/data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/gsm8k_sample_ids.json",
+      "request": "/data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/gdesigner/gsm8k/request.json",
+      "command": [
+        "/data/users/zjj/tracer/experiments/GDesigner/.conda_env/bin/python",
+        "/data/users/zjj/tracer/experiments/shared_utils/eval/repo_entrypoints/gdesigner_run_one.py",
+        "--input",
+        "/data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/gdesigner/gsm8k/request.json",
+        "--output",
+        "/data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/gdesigner/gsm8k/result.json",
+        "--repo-root",
+        "/data/users/zjj/tracer/experiments/GDesigner",
+        "--experiments-root",
+        "/data/users/zjj/tracer/experiments"
+      ],
+      "shell_command": "/data/users/zjj/tracer/experiments/GDesigner/.conda_env/bin/python /data/users/zjj/tracer/experiments/shared_utils/eval/repo_entrypoints/gdesigner_run_one.py --input /data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/gdesigner/gsm8k/request.json --output /data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/gdesigner/gsm8k/result.json --repo-root /data/users/zjj/tracer/experiments/GDesigner --experiments-root /data/users/zjj/tracer/experiments",
+      "status": "needs_preflight",
+      "blockers": [
+        "trained controller missing: /data/users/zjj/tracer/experiments/outputs/controllers/gdesigner/gsm8k.pt",
+        "verify vLLM service process uses pinned Qwen snapshot and supports prompt + 512 tokens"
+      ],
+      "planned_cases": 3
+    },
+    {
+      "method": "dylan",
+      "dataset": "gsm8k",
+      "phase": "eval",
+      "settings": {
+        "roles": [
+          "Assistant",
+          "Assistant",
+          "Assistant",
+          "Assistant"
+        ],
+        "role_source": "Official MATH CoT uses four homogeneous contexts; demo math adaptation retained."
+      },
+      "agents": 4,
+      "rounds": 3,
+      "sample_manifest": "/data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/gsm8k_sample_ids.json",
+      "request": "/data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/dylan/gsm8k/request.json",
+      "command": [
+        "/data/users/zjj/tracer/experiments/DyLAN/.conda_env/bin/python",
+        "/data/users/zjj/tracer/experiments/shared_utils/eval/repo_entrypoints/dylan_run_one.py",
+        "--input",
+        "/data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/dylan/gsm8k/request.json",
+        "--output",
+        "/data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/dylan/gsm8k/result.json",
+        "--repo-root",
+        "/data/users/zjj/tracer/experiments/DyLAN",
+        "--experiments-root",
+        "/data/users/zjj/tracer/experiments"
+      ],
+      "shell_command": "/data/users/zjj/tracer/experiments/DyLAN/.conda_env/bin/python /data/users/zjj/tracer/experiments/shared_utils/eval/repo_entrypoints/dylan_run_one.py --input /data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/dylan/gsm8k/request.json --output /data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/dylan/gsm8k/result.json --repo-root /data/users/zjj/tracer/experiments/DyLAN --experiments-root /data/users/zjj/tracer/experiments",
+      "status": "needs_preflight",
+      "blockers": [
+        "verify vLLM service process uses pinned Qwen snapshot and supports prompt + 512 tokens"
+      ],
+      "planned_cases": 3
+    },
+    {
+      "method": "dala",
+      "dataset": "gsm8k",
+      "phase": "eval",
+      "settings": {
+        "checkpoint": "outputs/controllers/dala/{dataset}.pt",
+        "lr": 0.01,
+        "num_iterations": 10,
+        "batch_size": 4,
+        "training_manifest": "outputs/manifests/gsm8k_train.json",
+        "mechanism": "second_price",
+        "top_k": 1,
+        "budget": 1024,
+        "alpha_training": "lognormal_REINFORCE_repaired",
+        "exploration_std": 0.1
+      },
+      "agents": 4,
+      "rounds": 3,
+      "sample_manifest": "/data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/gsm8k_sample_ids.json",
+      "request": "/data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/dala/gsm8k/request.json",
+      "command": [
+        "/data/users/zjj/tracer/experiments/Cost-Effective-Communication/.conda_env/bin/python",
+        "/data/users/zjj/tracer/experiments/shared_utils/eval/repo_entrypoints/dala_run_one.py",
+        "--input",
+        "/data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/dala/gsm8k/request.json",
+        "--output",
+        "/data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/dala/gsm8k/result.json",
+        "--repo-root",
+        "/data/users/zjj/tracer/experiments/Cost-Effective-Communication",
+        "--experiments-root",
+        "/data/users/zjj/tracer/experiments"
+      ],
+      "shell_command": "/data/users/zjj/tracer/experiments/Cost-Effective-Communication/.conda_env/bin/python /data/users/zjj/tracer/experiments/shared_utils/eval/repo_entrypoints/dala_run_one.py --input /data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/dala/gsm8k/request.json --output /data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/dala/gsm8k/result.json --repo-root /data/users/zjj/tracer/experiments/Cost-Effective-Communication --experiments-root /data/users/zjj/tracer/experiments",
+      "status": "needs_preflight",
+      "blockers": [
+        "trained controller missing: /data/users/zjj/tracer/experiments/outputs/controllers/dala/gsm8k.pt",
+        "verify vLLM service process uses pinned Qwen snapshot and supports prompt + 512 tokens"
+      ],
+      "planned_cases": 3
+    },
+    {
+      "method": "agp",
+      "dataset": "math500",
+      "phase": "eval",
+      "settings": {
+        "checkpoint": "AGP/model_math_reasoning.pth",
+        "optimized_spatial": true
+      },
+      "agents": 4,
+      "rounds": 3,
+      "sample_manifest": "/data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/math500_sample_ids.json",
+      "request": "/data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/agp/math500/request.json",
+      "command": [
+        "/data/users/zjj/tracer/experiments/AGP/.conda_env/bin/python",
+        "/data/users/zjj/tracer/experiments/shared_utils/eval/repo_entrypoints/agp_run_one.py",
+        "--input",
+        "/data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/agp/math500/request.json",
+        "--output",
+        "/data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/agp/math500/result.json",
+        "--repo-root",
+        "/data/users/zjj/tracer/experiments/AGP",
+        "--experiments-root",
+        "/data/users/zjj/tracer/experiments"
+      ],
+      "shell_command": "/data/users/zjj/tracer/experiments/AGP/.conda_env/bin/python /data/users/zjj/tracer/experiments/shared_utils/eval/repo_entrypoints/agp_run_one.py --input /data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/agp/math500/request.json --output /data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/agp/math500/result.json --repo-root /data/users/zjj/tracer/experiments/AGP --experiments-root /data/users/zjj/tracer/experiments",
+      "status": "needs_preflight",
+      "blockers": [
+        "verify vLLM service process uses pinned Qwen snapshot and supports prompt + 512 tokens"
+      ],
+      "planned_cases": 3
+    },
+    {
+      "method": "agentprune",
+      "dataset": "math500",
+      "phase": "eval",
+      "settings": {
+        "checkpoint": "outputs/controllers/agentprune/{dataset}.pt",
+        "optimized_spatial": true,
+        "optimized_temporal": true,
+        "lr": 0.1,
+        "num_iterations": 10,
+        "batch_size": 4,
+        "imp_per_iterations": 5,
+        "pruning_rate": 0.25,
+        "training_manifest": "outputs/manifests/math500_train_multiarith.json"
+      },
+      "agents": 4,
+      "rounds": 3,
+      "sample_manifest": "/data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/math500_sample_ids.json",
+      "request": "/data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/agentprune/math500/request.json",
+      "command": [
+        "/data/users/zjj/tracer/experiments/AgentPrune/.conda_env/bin/python",
+        "/data/users/zjj/tracer/experiments/shared_utils/eval/repo_entrypoints/agentprune_run_one.py",
+        "--input",
+        "/data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/agentprune/math500/request.json",
+        "--output",
+        "/data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/agentprune/math500/result.json",
+        "--repo-root",
+        "/data/users/zjj/tracer/experiments/AgentPrune",
+        "--experiments-root",
+        "/data/users/zjj/tracer/experiments"
+      ],
+      "shell_command": "/data/users/zjj/tracer/experiments/AgentPrune/.conda_env/bin/python /data/users/zjj/tracer/experiments/shared_utils/eval/repo_entrypoints/agentprune_run_one.py --input /data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/agentprune/math500/request.json --output /data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/agentprune/math500/result.json --repo-root /data/users/zjj/tracer/experiments/AgentPrune --experiments-root /data/users/zjj/tracer/experiments",
+      "status": "needs_preflight",
+      "blockers": [
+        "trained controller missing: /data/users/zjj/tracer/experiments/outputs/controllers/agentprune/math500.pt",
+        "verify vLLM service process uses pinned Qwen snapshot and supports prompt + 512 tokens"
+      ],
+      "planned_cases": 3
+    },
+    {
+      "method": "moc",
+      "dataset": "math500",
+      "phase": "eval",
+      "settings": {
+        "topology": "Random",
+        "edge_density": 0.7,
+        "random_dag_seed": 42,
+        "neighbor_hops": 2,
+        "use_neighbor_summary": true,
+        "summary_config": "shared_utils/llm_configs/qwen32b_semantic_v1.json",
+        "ism_r": 1.0,
+        "ism_epsilon": 0.01,
+        "ism_kppa": 45,
+        "summary_model": "Qwen/Qwen2.5-32B-Instruct",
+        "summary_note": "Official gemma2:9b unavailable on server; Qwen snapshot used explicitly as a fallback."
+      },
+      "agents": 4,
+      "rounds": 3,
+      "sample_manifest": "/data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/math500_sample_ids.json",
+      "request": "/data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/moc/math500/request.json",
+      "command": [
+        "/data/users/zjj/tracer/experiments/MOC/.conda_env/bin/python",
+        "/data/users/zjj/tracer/experiments/shared_utils/eval/repo_entrypoints/moc_run_one.py",
+        "--input",
+        "/data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/moc/math500/request.json",
+        "--output",
+        "/data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/moc/math500/result.json",
+        "--repo-root",
+        "/data/users/zjj/tracer/experiments/MOC",
+        "--experiments-root",
+        "/data/users/zjj/tracer/experiments"
+      ],
+      "shell_command": "/data/users/zjj/tracer/experiments/MOC/.conda_env/bin/python /data/users/zjj/tracer/experiments/shared_utils/eval/repo_entrypoints/moc_run_one.py --input /data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/moc/math500/request.json --output /data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/moc/math500/result.json --repo-root /data/users/zjj/tracer/experiments/MOC --experiments-root /data/users/zjj/tracer/experiments",
+      "status": "needs_preflight",
+      "blockers": [
+        "verify gemma2:9b service, pin its digest, and run summarizer preflight before real eval",
+        "verify vLLM service process uses pinned Qwen snapshot and supports prompt + 512 tokens"
+      ],
+      "planned_cases": 3
+    },
+    {
+      "method": "gdesigner",
+      "dataset": "math500",
+      "phase": "eval",
+      "settings": {
+        "checkpoint": "outputs/controllers/gdesigner/{dataset}.pt",
+        "optimized_spatial": true,
+        "optimized_temporal": false,
+        "lr": 0.1,
+        "num_iterations": 10,
+        "batch_size": 4,
+        "training_manifest": "outputs/manifests/math500_train_multiarith.json",
+        "optimizer_parameters": [
+          "gcn"
+        ],
+        "save_parameters": [
+          "gcn",
+          "mlp"
+        ]
+      },
+      "agents": 4,
+      "rounds": 3,
+      "sample_manifest": "/data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/math500_sample_ids.json",
+      "request": "/data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/gdesigner/math500/request.json",
+      "command": [
+        "/data/users/zjj/tracer/experiments/GDesigner/.conda_env/bin/python",
+        "/data/users/zjj/tracer/experiments/shared_utils/eval/repo_entrypoints/gdesigner_run_one.py",
+        "--input",
+        "/data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/gdesigner/math500/request.json",
+        "--output",
+        "/data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/gdesigner/math500/result.json",
+        "--repo-root",
+        "/data/users/zjj/tracer/experiments/GDesigner",
+        "--experiments-root",
+        "/data/users/zjj/tracer/experiments"
+      ],
+      "shell_command": "/data/users/zjj/tracer/experiments/GDesigner/.conda_env/bin/python /data/users/zjj/tracer/experiments/shared_utils/eval/repo_entrypoints/gdesigner_run_one.py --input /data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/gdesigner/math500/request.json --output /data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/gdesigner/math500/result.json --repo-root /data/users/zjj/tracer/experiments/GDesigner --experiments-root /data/users/zjj/tracer/experiments",
+      "status": "needs_preflight",
+      "blockers": [
+        "trained controller missing: /data/users/zjj/tracer/experiments/outputs/controllers/gdesigner/math500.pt",
+        "verify vLLM service process uses pinned Qwen snapshot and supports prompt + 512 tokens"
+      ],
+      "planned_cases": 3
+    },
+    {
+      "method": "dylan",
+      "dataset": "math500",
+      "phase": "eval",
+      "settings": {
+        "roles": [
+          "Assistant",
+          "Assistant",
+          "Assistant",
+          "Assistant"
+        ],
+        "role_source": "Official MATH CoT uses four homogeneous contexts; demo math adaptation retained."
+      },
+      "agents": 4,
+      "rounds": 3,
+      "sample_manifest": "/data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/math500_sample_ids.json",
+      "request": "/data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/dylan/math500/request.json",
+      "command": [
+        "/data/users/zjj/tracer/experiments/DyLAN/.conda_env/bin/python",
+        "/data/users/zjj/tracer/experiments/shared_utils/eval/repo_entrypoints/dylan_run_one.py",
+        "--input",
+        "/data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/dylan/math500/request.json",
+        "--output",
+        "/data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/dylan/math500/result.json",
+        "--repo-root",
+        "/data/users/zjj/tracer/experiments/DyLAN",
+        "--experiments-root",
+        "/data/users/zjj/tracer/experiments"
+      ],
+      "shell_command": "/data/users/zjj/tracer/experiments/DyLAN/.conda_env/bin/python /data/users/zjj/tracer/experiments/shared_utils/eval/repo_entrypoints/dylan_run_one.py --input /data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/dylan/math500/request.json --output /data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/dylan/math500/result.json --repo-root /data/users/zjj/tracer/experiments/DyLAN --experiments-root /data/users/zjj/tracer/experiments",
+      "status": "needs_preflight",
+      "blockers": [
+        "verify vLLM service process uses pinned Qwen snapshot and supports prompt + 512 tokens"
+      ],
+      "planned_cases": 3
+    },
+    {
+      "method": "dala",
+      "dataset": "math500",
+      "phase": "eval",
+      "settings": {
+        "checkpoint": "outputs/controllers/dala/{dataset}.pt",
+        "lr": 0.01,
+        "num_iterations": 10,
+        "batch_size": 4,
+        "training_manifest": "outputs/manifests/math500_train_multiarith.json",
+        "mechanism": "second_price",
+        "top_k": 1,
+        "budget": 1024,
+        "alpha_training": "lognormal_REINFORCE_repaired",
+        "exploration_std": 0.1
+      },
+      "agents": 4,
+      "rounds": 3,
+      "sample_manifest": "/data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/math500_sample_ids.json",
+      "request": "/data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/dala/math500/request.json",
+      "command": [
+        "/data/users/zjj/tracer/experiments/Cost-Effective-Communication/.conda_env/bin/python",
+        "/data/users/zjj/tracer/experiments/shared_utils/eval/repo_entrypoints/dala_run_one.py",
+        "--input",
+        "/data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/dala/math500/request.json",
+        "--output",
+        "/data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/dala/math500/result.json",
+        "--repo-root",
+        "/data/users/zjj/tracer/experiments/Cost-Effective-Communication",
+        "--experiments-root",
+        "/data/users/zjj/tracer/experiments"
+      ],
+      "shell_command": "/data/users/zjj/tracer/experiments/Cost-Effective-Communication/.conda_env/bin/python /data/users/zjj/tracer/experiments/shared_utils/eval/repo_entrypoints/dala_run_one.py --input /data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/dala/math500/request.json --output /data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/dala/math500/result.json --repo-root /data/users/zjj/tracer/experiments/Cost-Effective-Communication --experiments-root /data/users/zjj/tracer/experiments",
+      "status": "needs_preflight",
+      "blockers": [
+        "trained controller missing: /data/users/zjj/tracer/experiments/outputs/controllers/dala/math500.pt",
+        "verify vLLM service process uses pinned Qwen snapshot and supports prompt + 512 tokens"
+      ],
+      "planned_cases": 3
+    },
+    {
+      "method": "agp",
+      "dataset": "hotpotqa",
+      "phase": "eval",
+      "settings": {
+        "checkpoint": "AGP/model_general_reasoning.pth",
+        "optimized_spatial": true
+      },
+      "agents": 4,
+      "rounds": 3,
+      "sample_manifest": "/data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/hotpotqa_sample_ids.json",
+      "request": "/data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/agp/hotpotqa/request.json",
+      "command": [
+        "/data/users/zjj/tracer/experiments/AGP/.conda_env/bin/python",
+        "/data/users/zjj/tracer/experiments/shared_utils/eval/repo_entrypoints/agp_run_one.py",
+        "--input",
+        "/data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/agp/hotpotqa/request.json",
+        "--output",
+        "/data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/agp/hotpotqa/result.json",
+        "--repo-root",
+        "/data/users/zjj/tracer/experiments/AGP",
+        "--experiments-root",
+        "/data/users/zjj/tracer/experiments"
+      ],
+      "shell_command": "/data/users/zjj/tracer/experiments/AGP/.conda_env/bin/python /data/users/zjj/tracer/experiments/shared_utils/eval/repo_entrypoints/agp_run_one.py --input /data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/agp/hotpotqa/request.json --output /data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/agp/hotpotqa/result.json --repo-root /data/users/zjj/tracer/experiments/AGP --experiments-root /data/users/zjj/tracer/experiments",
+      "status": "needs_preflight",
+      "blockers": [
+        "verify vLLM service process uses pinned Qwen snapshot and supports prompt + 512 tokens"
+      ],
+      "planned_cases": 3
+    },
+    {
+      "method": "agentprune",
+      "dataset": "hotpotqa",
+      "phase": "eval",
+      "settings": {
+        "checkpoint": "outputs/controllers/agentprune/{dataset}.pt",
+        "optimized_spatial": true,
+        "optimized_temporal": true,
+        "lr": 0.1,
+        "num_iterations": 10,
+        "batch_size": 4,
+        "imp_per_iterations": 5,
+        "pruning_rate": 0.25,
+        "training_manifest": "outputs/manifests/gsm8k_train.json"
+      },
+      "agents": 4,
+      "rounds": 3,
+      "sample_manifest": "/data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/hotpotqa_sample_ids.json",
+      "request": "/data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/agentprune/hotpotqa/request.json",
+      "command": [
+        "/data/users/zjj/tracer/experiments/AgentPrune/.conda_env/bin/python",
+        "/data/users/zjj/tracer/experiments/shared_utils/eval/repo_entrypoints/agentprune_run_one.py",
+        "--input",
+        "/data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/agentprune/hotpotqa/request.json",
+        "--output",
+        "/data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/agentprune/hotpotqa/result.json",
+        "--repo-root",
+        "/data/users/zjj/tracer/experiments/AgentPrune",
+        "--experiments-root",
+        "/data/users/zjj/tracer/experiments"
+      ],
+      "shell_command": "/data/users/zjj/tracer/experiments/AgentPrune/.conda_env/bin/python /data/users/zjj/tracer/experiments/shared_utils/eval/repo_entrypoints/agentprune_run_one.py --input /data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/agentprune/hotpotqa/request.json --output /data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/agentprune/hotpotqa/result.json --repo-root /data/users/zjj/tracer/experiments/AgentPrune --experiments-root /data/users/zjj/tracer/experiments",
+      "status": "needs_preflight",
+      "blockers": [
+        "trained controller missing: /data/users/zjj/tracer/experiments/outputs/controllers/agentprune/hotpotqa.pt",
+        "verify vLLM service process uses pinned Qwen snapshot and supports prompt + 512 tokens"
+      ],
+      "planned_cases": 3
+    },
+    {
+      "method": "moc",
+      "dataset": "hotpotqa",
+      "phase": "eval",
+      "settings": {
+        "topology": "Random",
+        "edge_density": 0.7,
+        "random_dag_seed": 42,
+        "neighbor_hops": 2,
+        "use_neighbor_summary": true,
+        "summary_config": "shared_utils/llm_configs/qwen32b_semantic_v1.json",
+        "ism_r": 1.0,
+        "ism_epsilon": 0.01,
+        "ism_kppa": 45,
+        "summary_model": "Qwen/Qwen2.5-32B-Instruct",
+        "summary_note": "Official gemma2:9b unavailable on server; Qwen snapshot used explicitly as a fallback."
+      },
+      "agents": 4,
+      "rounds": 3,
+      "sample_manifest": "/data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/hotpotqa_sample_ids.json",
+      "request": "/data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/moc/hotpotqa/request.json",
+      "command": [
+        "/data/users/zjj/tracer/experiments/MOC/.conda_env/bin/python",
+        "/data/users/zjj/tracer/experiments/shared_utils/eval/repo_entrypoints/moc_run_one.py",
+        "--input",
+        "/data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/moc/hotpotqa/request.json",
+        "--output",
+        "/data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/moc/hotpotqa/result.json",
+        "--repo-root",
+        "/data/users/zjj/tracer/experiments/MOC",
+        "--experiments-root",
+        "/data/users/zjj/tracer/experiments"
+      ],
+      "shell_command": "/data/users/zjj/tracer/experiments/MOC/.conda_env/bin/python /data/users/zjj/tracer/experiments/shared_utils/eval/repo_entrypoints/moc_run_one.py --input /data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/moc/hotpotqa/request.json --output /data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/moc/hotpotqa/result.json --repo-root /data/users/zjj/tracer/experiments/MOC --experiments-root /data/users/zjj/tracer/experiments",
+      "status": "needs_preflight",
+      "blockers": [
+        "verify gemma2:9b service, pin its digest, and run summarizer preflight before real eval",
+        "verify vLLM service process uses pinned Qwen snapshot and supports prompt + 512 tokens"
+      ],
+      "planned_cases": 3
+    },
+    {
+      "method": "gdesigner",
+      "dataset": "hotpotqa",
+      "phase": "eval",
+      "settings": {
+        "checkpoint": "outputs/controllers/gdesigner/{dataset}.pt",
+        "optimized_spatial": true,
+        "optimized_temporal": false,
+        "lr": 0.1,
+        "num_iterations": 10,
+        "batch_size": 4,
+        "training_manifest": "outputs/manifests/gsm8k_train.json",
+        "optimizer_parameters": [
+          "gcn"
+        ],
+        "save_parameters": [
+          "gcn",
+          "mlp"
+        ]
+      },
+      "agents": 4,
+      "rounds": 3,
+      "sample_manifest": "/data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/hotpotqa_sample_ids.json",
+      "request": "/data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/gdesigner/hotpotqa/request.json",
+      "command": [
+        "/data/users/zjj/tracer/experiments/GDesigner/.conda_env/bin/python",
+        "/data/users/zjj/tracer/experiments/shared_utils/eval/repo_entrypoints/gdesigner_run_one.py",
+        "--input",
+        "/data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/gdesigner/hotpotqa/request.json",
+        "--output",
+        "/data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/gdesigner/hotpotqa/result.json",
+        "--repo-root",
+        "/data/users/zjj/tracer/experiments/GDesigner",
+        "--experiments-root",
+        "/data/users/zjj/tracer/experiments"
+      ],
+      "shell_command": "/data/users/zjj/tracer/experiments/GDesigner/.conda_env/bin/python /data/users/zjj/tracer/experiments/shared_utils/eval/repo_entrypoints/gdesigner_run_one.py --input /data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/gdesigner/hotpotqa/request.json --output /data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/gdesigner/hotpotqa/result.json --repo-root /data/users/zjj/tracer/experiments/GDesigner --experiments-root /data/users/zjj/tracer/experiments",
+      "status": "needs_preflight",
+      "blockers": [
+        "trained controller missing: /data/users/zjj/tracer/experiments/outputs/controllers/gdesigner/hotpotqa.pt",
+        "verify vLLM service process uses pinned Qwen snapshot and supports prompt + 512 tokens"
+      ],
+      "planned_cases": 3
+    },
+    {
+      "method": "dylan",
+      "dataset": "hotpotqa",
+      "phase": "eval",
+      "settings": {
+        "roles": [
+          "Economist",
+          "Doctor",
+          "Lawyer",
+          "Mathematician",
+          "Psychologist",
+          "Programmer",
+          "Historian"
+        ],
+        "role_source": "MMLU pool transferred to HotpotQA (extension)"
+      },
+      "agents": 7,
+      "rounds": 3,
+      "sample_manifest": "/data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/hotpotqa_sample_ids.json",
+      "request": "/data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/dylan/hotpotqa/request.json",
+      "command": [
+        "/data/users/zjj/tracer/experiments/DyLAN/.conda_env/bin/python",
+        "/data/users/zjj/tracer/experiments/shared_utils/eval/repo_entrypoints/dylan_run_one.py",
+        "--input",
+        "/data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/dylan/hotpotqa/request.json",
+        "--output",
+        "/data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/dylan/hotpotqa/result.json",
+        "--repo-root",
+        "/data/users/zjj/tracer/experiments/DyLAN",
+        "--experiments-root",
+        "/data/users/zjj/tracer/experiments"
+      ],
+      "shell_command": "/data/users/zjj/tracer/experiments/DyLAN/.conda_env/bin/python /data/users/zjj/tracer/experiments/shared_utils/eval/repo_entrypoints/dylan_run_one.py --input /data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/dylan/hotpotqa/request.json --output /data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/dylan/hotpotqa/result.json --repo-root /data/users/zjj/tracer/experiments/DyLAN --experiments-root /data/users/zjj/tracer/experiments",
+      "status": "needs_preflight",
+      "blockers": [
+        "verify vLLM service process uses pinned Qwen snapshot and supports prompt + 512 tokens"
+      ],
+      "planned_cases": 3
+    },
+    {
+      "method": "dala",
+      "dataset": "hotpotqa",
+      "phase": "eval",
+      "settings": {
+        "checkpoint": "outputs/controllers/dala/{dataset}.pt",
+        "lr": 0.01,
+        "num_iterations": 10,
+        "batch_size": 4,
+        "training_manifest": "outputs/manifests/gsm8k_train.json",
+        "mechanism": "second_price",
+        "top_k": 1,
+        "budget": 1024,
+        "alpha_training": "lognormal_REINFORCE_repaired",
+        "exploration_std": 0.1
+      },
+      "agents": 4,
+      "rounds": 3,
+      "sample_manifest": "/data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/hotpotqa_sample_ids.json",
+      "request": "/data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/dala/hotpotqa/request.json",
+      "command": [
+        "/data/users/zjj/tracer/experiments/Cost-Effective-Communication/.conda_env/bin/python",
+        "/data/users/zjj/tracer/experiments/shared_utils/eval/repo_entrypoints/dala_run_one.py",
+        "--input",
+        "/data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/dala/hotpotqa/request.json",
+        "--output",
+        "/data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/dala/hotpotqa/result.json",
+        "--repo-root",
+        "/data/users/zjj/tracer/experiments/Cost-Effective-Communication",
+        "--experiments-root",
+        "/data/users/zjj/tracer/experiments"
+      ],
+      "shell_command": "/data/users/zjj/tracer/experiments/Cost-Effective-Communication/.conda_env/bin/python /data/users/zjj/tracer/experiments/shared_utils/eval/repo_entrypoints/dala_run_one.py --input /data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/dala/hotpotqa/request.json --output /data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/dala/hotpotqa/result.json --repo-root /data/users/zjj/tracer/experiments/Cost-Effective-Communication --experiments-root /data/users/zjj/tracer/experiments",
+      "status": "needs_preflight",
+      "blockers": [
+        "trained controller missing: /data/users/zjj/tracer/experiments/outputs/controllers/dala/hotpotqa.pt",
+        "verify vLLM service process uses pinned Qwen snapshot and supports prompt + 512 tokens"
+      ],
+      "planned_cases": 3
+    },
+    {
+      "method": "agp",
+      "dataset": "humaneval_plus",
+      "phase": "eval",
+      "settings": {
+        "checkpoint": "AGP/model_coding.pth",
+        "optimized_spatial": true
+      },
+      "agents": 4,
+      "rounds": 3,
+      "sample_manifest": "/data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/humaneval_plus_sample_ids.json",
+      "request": "/data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/agp/humaneval_plus/request.json",
+      "command": [
+        "/data/users/zjj/tracer/experiments/AGP/.conda_env/bin/python",
+        "/data/users/zjj/tracer/experiments/shared_utils/eval/repo_entrypoints/agp_run_one.py",
+        "--input",
+        "/data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/agp/humaneval_plus/request.json",
+        "--output",
+        "/data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/agp/humaneval_plus/result.json",
+        "--repo-root",
+        "/data/users/zjj/tracer/experiments/AGP",
+        "--experiments-root",
+        "/data/users/zjj/tracer/experiments"
+      ],
+      "shell_command": "/data/users/zjj/tracer/experiments/AGP/.conda_env/bin/python /data/users/zjj/tracer/experiments/shared_utils/eval/repo_entrypoints/agp_run_one.py --input /data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/agp/humaneval_plus/request.json --output /data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/agp/humaneval_plus/result.json --repo-root /data/users/zjj/tracer/experiments/AGP --experiments-root /data/users/zjj/tracer/experiments",
+      "status": "needs_preflight",
+      "blockers": [
+        "requires pinned EvalPlus installation/cache and isolated code execution preflight",
+        "verify vLLM service process uses pinned Qwen snapshot and supports prompt + 512 tokens"
+      ],
+      "planned_cases": 3
+    },
+    {
+      "method": "agentprune",
+      "dataset": "humaneval_plus",
+      "phase": "eval",
+      "settings": {
+        "checkpoint": "outputs/controllers/agentprune/{dataset}.pt",
+        "optimized_spatial": true,
+        "optimized_temporal": true,
+        "lr": 0.1,
+        "num_iterations": 10,
+        "batch_size": 4,
+        "imp_per_iterations": 5,
+        "pruning_rate": 0.25,
+        "training_manifest": "outputs/manifests/gsm8k_train.json"
+      },
+      "agents": 4,
+      "rounds": 3,
+      "sample_manifest": "/data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/humaneval_plus_sample_ids.json",
+      "request": "/data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/agentprune/humaneval_plus/request.json",
+      "command": [
+        "/data/users/zjj/tracer/experiments/AgentPrune/.conda_env/bin/python",
+        "/data/users/zjj/tracer/experiments/shared_utils/eval/repo_entrypoints/agentprune_run_one.py",
+        "--input",
+        "/data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/agentprune/humaneval_plus/request.json",
+        "--output",
+        "/data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/agentprune/humaneval_plus/result.json",
+        "--repo-root",
+        "/data/users/zjj/tracer/experiments/AgentPrune",
+        "--experiments-root",
+        "/data/users/zjj/tracer/experiments"
+      ],
+      "shell_command": "/data/users/zjj/tracer/experiments/AgentPrune/.conda_env/bin/python /data/users/zjj/tracer/experiments/shared_utils/eval/repo_entrypoints/agentprune_run_one.py --input /data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/agentprune/humaneval_plus/request.json --output /data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/agentprune/humaneval_plus/result.json --repo-root /data/users/zjj/tracer/experiments/AgentPrune --experiments-root /data/users/zjj/tracer/experiments",
+      "status": "needs_preflight",
+      "blockers": [
+        "trained controller missing: /data/users/zjj/tracer/experiments/outputs/controllers/agentprune/humaneval_plus.pt",
+        "requires pinned EvalPlus installation/cache and isolated code execution preflight",
+        "verify vLLM service process uses pinned Qwen snapshot and supports prompt + 512 tokens"
+      ],
+      "planned_cases": 3
+    },
+    {
+      "method": "moc",
+      "dataset": "humaneval_plus",
+      "phase": "eval",
+      "settings": {
+        "topology": "Random",
+        "edge_density": 0.7,
+        "random_dag_seed": 42,
+        "neighbor_hops": 2,
+        "use_neighbor_summary": true,
+        "summary_config": "shared_utils/llm_configs/qwen32b_semantic_v1.json",
+        "ism_r": 1.0,
+        "ism_epsilon": 0.01,
+        "ism_kppa": 45,
+        "summary_model": "Qwen/Qwen2.5-32B-Instruct",
+        "summary_note": "Official gemma2:9b unavailable on server; Qwen snapshot used explicitly as a fallback."
+      },
+      "agents": 4,
+      "rounds": 3,
+      "sample_manifest": "/data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/humaneval_plus_sample_ids.json",
+      "request": "/data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/moc/humaneval_plus/request.json",
+      "command": [
+        "/data/users/zjj/tracer/experiments/MOC/.conda_env/bin/python",
+        "/data/users/zjj/tracer/experiments/shared_utils/eval/repo_entrypoints/moc_run_one.py",
+        "--input",
+        "/data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/moc/humaneval_plus/request.json",
+        "--output",
+        "/data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/moc/humaneval_plus/result.json",
+        "--repo-root",
+        "/data/users/zjj/tracer/experiments/MOC",
+        "--experiments-root",
+        "/data/users/zjj/tracer/experiments"
+      ],
+      "shell_command": "/data/users/zjj/tracer/experiments/MOC/.conda_env/bin/python /data/users/zjj/tracer/experiments/shared_utils/eval/repo_entrypoints/moc_run_one.py --input /data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/moc/humaneval_plus/request.json --output /data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/moc/humaneval_plus/result.json --repo-root /data/users/zjj/tracer/experiments/MOC --experiments-root /data/users/zjj/tracer/experiments",
+      "status": "needs_preflight",
+      "blockers": [
+        "verify gemma2:9b service, pin its digest, and run summarizer preflight before real eval",
+        "requires pinned EvalPlus installation/cache and isolated code execution preflight",
+        "verify vLLM service process uses pinned Qwen snapshot and supports prompt + 512 tokens"
+      ],
+      "planned_cases": 3
+    },
+    {
+      "method": "gdesigner",
+      "dataset": "humaneval_plus",
+      "phase": "eval",
+      "settings": {
+        "checkpoint": "outputs/controllers/gdesigner/{dataset}.pt",
+        "optimized_spatial": true,
+        "optimized_temporal": false,
+        "lr": 0.1,
+        "num_iterations": 10,
+        "batch_size": 4,
+        "training_manifest": "outputs/manifests/gsm8k_train.json",
+        "optimizer_parameters": [
+          "gcn"
+        ],
+        "save_parameters": [
+          "gcn",
+          "mlp"
+        ]
+      },
+      "agents": 4,
+      "rounds": 3,
+      "sample_manifest": "/data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/humaneval_plus_sample_ids.json",
+      "request": "/data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/gdesigner/humaneval_plus/request.json",
+      "command": [
+        "/data/users/zjj/tracer/experiments/GDesigner/.conda_env/bin/python",
+        "/data/users/zjj/tracer/experiments/shared_utils/eval/repo_entrypoints/gdesigner_run_one.py",
+        "--input",
+        "/data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/gdesigner/humaneval_plus/request.json",
+        "--output",
+        "/data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/gdesigner/humaneval_plus/result.json",
+        "--repo-root",
+        "/data/users/zjj/tracer/experiments/GDesigner",
+        "--experiments-root",
+        "/data/users/zjj/tracer/experiments"
+      ],
+      "shell_command": "/data/users/zjj/tracer/experiments/GDesigner/.conda_env/bin/python /data/users/zjj/tracer/experiments/shared_utils/eval/repo_entrypoints/gdesigner_run_one.py --input /data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/gdesigner/humaneval_plus/request.json --output /data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/gdesigner/humaneval_plus/result.json --repo-root /data/users/zjj/tracer/experiments/GDesigner --experiments-root /data/users/zjj/tracer/experiments",
+      "status": "needs_preflight",
+      "blockers": [
+        "trained controller missing: /data/users/zjj/tracer/experiments/outputs/controllers/gdesigner/humaneval_plus.pt",
+        "requires pinned EvalPlus installation/cache and isolated code execution preflight",
+        "verify vLLM service process uses pinned Qwen snapshot and supports prompt + 512 tokens"
+      ],
+      "planned_cases": 3
+    },
+    {
+      "method": "dylan",
+      "dataset": "humaneval_plus",
+      "phase": "eval",
+      "settings": {
+        "roles": [
+          "PythonAssistant",
+          "AlgorithmDeveloper",
+          "ComputerScientist",
+          "Programmer"
+        ],
+        "role_source": "code/HumanEval/exp_human_eval.sh",
+        "judges": [
+          "Passer",
+          "Tester",
+          "Reflector",
+          "Ranker"
+        ],
+        "native_code_pipeline": true
+      },
+      "agents": 4,
+      "rounds": 3,
+      "sample_manifest": "/data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/humaneval_plus_sample_ids.json",
+      "request": "/data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/dylan/humaneval_plus/request.json",
+      "command": [
+        "/data/users/zjj/tracer/experiments/DyLAN/.conda_env/bin/python",
+        "/data/users/zjj/tracer/experiments/shared_utils/eval/repo_entrypoints/dylan_run_one.py",
+        "--input",
+        "/data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/dylan/humaneval_plus/request.json",
+        "--output",
+        "/data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/dylan/humaneval_plus/result.json",
+        "--repo-root",
+        "/data/users/zjj/tracer/experiments/DyLAN",
+        "--experiments-root",
+        "/data/users/zjj/tracer/experiments"
+      ],
+      "shell_command": "/data/users/zjj/tracer/experiments/DyLAN/.conda_env/bin/python /data/users/zjj/tracer/experiments/shared_utils/eval/repo_entrypoints/dylan_run_one.py --input /data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/dylan/humaneval_plus/request.json --output /data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/dylan/humaneval_plus/result.json --repo-root /data/users/zjj/tracer/experiments/DyLAN --experiments-root /data/users/zjj/tracer/experiments",
+      "status": "needs_preflight",
+      "blockers": [
+        "requires pinned EvalPlus installation/cache and isolated code execution preflight",
+        "verify vLLM service process uses pinned Qwen snapshot and supports prompt + 512 tokens"
+      ],
+      "planned_cases": 3
+    },
+    {
+      "method": "dala",
+      "dataset": "humaneval_plus",
+      "phase": "eval",
+      "settings": {
+        "checkpoint": "outputs/controllers/dala/{dataset}.pt",
+        "lr": 0.01,
+        "num_iterations": 10,
+        "batch_size": 4,
+        "training_manifest": "outputs/manifests/gsm8k_train.json",
+        "mechanism": "second_price",
+        "top_k": 1,
+        "budget": 1024,
+        "alpha_training": "lognormal_REINFORCE_repaired",
+        "exploration_std": 0.1
+      },
+      "agents": 4,
+      "rounds": 3,
+      "sample_manifest": "/data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/humaneval_plus_sample_ids.json",
+      "request": "/data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/dala/humaneval_plus/request.json",
+      "command": [
+        "/data/users/zjj/tracer/experiments/Cost-Effective-Communication/.conda_env/bin/python",
+        "/data/users/zjj/tracer/experiments/shared_utils/eval/repo_entrypoints/dala_run_one.py",
+        "--input",
+        "/data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/dala/humaneval_plus/request.json",
+        "--output",
+        "/data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/dala/humaneval_plus/result.json",
+        "--repo-root",
+        "/data/users/zjj/tracer/experiments/Cost-Effective-Communication",
+        "--experiments-root",
+        "/data/users/zjj/tracer/experiments"
+      ],
+      "shell_command": "/data/users/zjj/tracer/experiments/Cost-Effective-Communication/.conda_env/bin/python /data/users/zjj/tracer/experiments/shared_utils/eval/repo_entrypoints/dala_run_one.py --input /data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/dala/humaneval_plus/request.json --output /data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/dala/humaneval_plus/result.json --repo-root /data/users/zjj/tracer/experiments/Cost-Effective-Communication --experiments-root /data/users/zjj/tracer/experiments",
+      "status": "needs_preflight",
+      "blockers": [
+        "trained controller missing: /data/users/zjj/tracer/experiments/outputs/controllers/dala/humaneval_plus.pt",
+        "requires pinned EvalPlus installation/cache and isolated code execution preflight",
+        "verify vLLM service process uses pinned Qwen snapshot and supports prompt + 512 tokens"
+      ],
+      "planned_cases": 3
+    }
+  ],
+  "provenance": {
+    "agp": {
+      "commit": "4c5508361e6a1b0e799b2223403f61c144a4c492",
+      "diff": "/data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/provenance/agp.diff",
+      "diff_sha256": "5b1a7524dbdc54325194eb16a784f0a6d3a5fb389b9965d698902a616d3c526d"
+    },
+    "agentprune": {
+      "commit": "c544dd6a1858c02c6d5d371d23c6e6ff55e0be21",
+      "diff": "/data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/provenance/agentprune.diff",
+      "diff_sha256": "821ed01e0dde2691d38809a21132f6d31e459031f95b59e11790722c9f94efd8"
+    },
+    "moc": {
+      "commit": "9c67c92507570704a7df73e452552a3f49e83897",
+      "diff": "/data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/provenance/moc.diff",
+      "diff_sha256": "793cbc067a47c5288a6ed238f5c73deaa9b58ba33d8a4718dff4d315e96d931c"
+    },
+    "gdesigner": {
+      "commit": "a6efcfa3b40bb4d9cbf46f883a95d62020bd8251",
+      "diff": "/data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/provenance/gdesigner.diff",
+      "diff_sha256": "b9153983d3c05cbebb62678ec05f8dd63a55881fe9f61aa0461a8105c575b177"
+    },
+    "dylan": {
+      "commit": "006e440a519f7cf21e2826f3b8033d84ae9bf07c",
+      "diff": "/data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/provenance/dylan.diff",
+      "diff_sha256": "fc0902b0fc948bd5d0e414442caa28ae95965726f055eb89e4fcaf3c07fba65e"
+    },
+    "dala": {
+      "commit": "d6f5939ab1409444348e62aceefa8dfedbeb9508",
+      "diff": "/data/users/zjj/tracer/experiments/outputs/semantic_repair_20260911/dryrun_final/provenance/dala.diff",
+      "diff_sha256": "3a4f911a92ebdd6d39e3750d5c8a72ada59a914f9aededdf96e4b5255363a848"
+    }
+  },
+  "shared_source_sha256": {
+    "shared_utils/eval/resume.py": "85cb6d367cb73180c6d5968981e13c2b3327d57d6eb1806adbf23756e2131be4",
+    "shared_utils/eval/__init__.py": "122081b9026941945a4af77b47db70d91843c350a72f9e94a978d9bcad940515",
+    "shared_utils/eval/scoring.py": "29b915611a2b31f68cfb4623d90aa4a574321f54eaa900d7e69f0d65a54da643",
+    "shared_utils/eval/semantic_runtime.py": "a4933e20e78c7b13005e4e4a97308e6564c094d7d5c8ff26f3783d7054f5b842",
+    "shared_utils/eval/run_logging.py": "75a2c81653bee60a9455f1364081fb527fb4620a87a93279014fad8fec3b7773",
+    "shared_utils/eval/code_sandbox.py": "47f09127ba0c4201f7cb8a02ffab563edca253c24c22eff1c4ee6dffa4a7ba44",
+    "shared_utils/eval/train_controller.py": "032db3159b17cd1c0c054d004b0e35774acb652c5f8d598b36ea5aadc8a72ff3",
+    "shared_utils/eval/scripts/run_full_eval.py": "c70e9edc0cab636cbccf2b5076b9b3c479a5477d651523f3acdcc6c9a1f8d457",
+    "shared_utils/eval/scripts/run_single_case.py": "e1530b564a9525dd7770a48b07ec8b6a4f07a566c40f5ad07425ffd7fe59946e",
+    "shared_utils/eval/scripts/run_semantic.py": "90eed10efd06ca84b79456d1ba34e283f9241b96485acf51f51db864ceb10fba",
+    "shared_utils/eval/resources/planner.py": "08b7dd589857942eb7dce4a619c48e6e9ff23cf8d8f4ac486a07923f26469a57",
+    "shared_utils/eval/resources/__init__.py": "7ab545ff6545546b4bd1db672544861578a67e82acae3d2c2b9953cf88af49ca",
+    "shared_utils/eval/repo_entrypoints/moc_run_one.py": "639551ffc985affc24543386f0b573cf922a99b421dfd703d234831c478ab57f",
+    "shared_utils/eval/repo_entrypoints/dala_run_one.py": "906c93379f8337bfdda752e442a4e0b1b9d2683b29a22dab92230559744b12c0",
+    "shared_utils/eval/repo_entrypoints/agentprune_run_one.py": "f3c39b916ccf62348d908f18fc68c5d947c8d82fdc58976aae071c60c856602b",
+    "shared_utils/eval/repo_entrypoints/dylan_run_one.py": "26c297deca171a44892a0988b5e4a1c35e61e6ffaaff9ccbb73da1c650308d13",
+    "shared_utils/eval/repo_entrypoints/agp_run_one.py": "5ff17b6a82ae77ff39cdcd53100cc5a7e81de662e3fd3edf8b11ec67200daa75",
+    "shared_utils/eval/repo_entrypoints/gdesigner_run_one.py": "5b7638b7f49490723b3ff57a8242a0b64b9a77d740402ed1753da0dd552a82dc",
+    "shared_utils/eval/datasets/loader.py": "97883c3038cb9cbf005ea5bc9f5f94fd6e699c0153707a6ff57c1e76eabccce7",
+    "shared_utils/eval/datasets/__init__.py": "69f9be9ca95b6ebcf388fca363479f9172bd3cc0e6b91db36aeebe422f704caf",
+    "shared_utils/eval/adapters/gdesigner.py": "22e870e2a3e4a2be7c8d3c3d74fa2a38b17d49a1c8169ece7cf74161cea9e46a",
+    "shared_utils/eval/adapters/dylan.py": "869bc73fc0a772194f7802f7f398d695d97bbb86e4e852ced07aad789310c941",
+    "shared_utils/eval/adapters/agp.py": "56b9f152cb71224f39a37d5ccb4fafd654d0106fe3fe1aeb7313354565a8bda3",
+    "shared_utils/eval/adapters/__init__.py": "1d3636a24692158a61e635b6593e768c88e8dec88922d3ccbc5847146fa0bc31",
+    "shared_utils/eval/adapters/registry.py": "788beb59ab51d35aae9fed615b7e904a1ed97d3af050af80d0eaa3314c682137",
+    "shared_utils/eval/adapters/dala.py": "79cf5325f495d8c28998de4373a76cc2fd05a810e56380d6cb52be3484844a22",
+    "shared_utils/eval/adapters/agentprune.py": "a49cdbefa6a09f6abbf3c0115b39485445e05b0eefa592c6b8c28813cbefce9c",
+    "shared_utils/eval/adapters/base.py": "bc979d1bed9d3a9cf8ea5f579453a70d0992498c900a4389961c6a603c871f0d",
+    "shared_utils/eval/adapters/moc.py": "07b00d833e4a384e309683ead7b2337cd43522764897766daa21e7a0aad664fa",
+    "shared_utils/llm/http.py": "6d1545ace51a7702886b73910dcf7ad67af4bb0a58c5f92c8f5a14bbba612d90",
+    "shared_utils/llm/client.py": "51206147ac43d5d574f3ea4b7981716445a403ca409469847109eff75cbadac7",
+    "shared_utils/llm/__init__.py": "476bbab1c2ba9f8f5904ecc7e235ef4ea3dcab330b3b34e6d5222c2917e4d41a",
+    "shared_utils/llm/types.py": "c392b6007fea3b186690d5a2cc0fbda8c66d27361af0392b49043c47c5095cc4",
+    "shared_utils/llm/config.py": "008567bba63313e8426ffa1116ba212cedb8d04f03897895d8bf1014424844a2"
+  }
+}
