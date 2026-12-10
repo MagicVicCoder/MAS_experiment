@@ -1,0 +1,43 @@
+{
+  "status": "unscored",
+  "repo": "agentprune",
+  "dataset": "humaneval_plus",
+  "index": 7,
+  "target": "def check(candidate):\n    assert candidate('Jupiter', 'Neptune') == ('Saturn', 'Uranus')\n    assert candidate('Earth', 'Mercury') == ('Venus',)\n    assert candidate('Mercury', 'Uranus') == ('Venus', 'Earth', 'Mars', 'Jupiter', 'Saturn')\n    assert candidate('Neptune', 'Venus') == ('Earth', 'Mars', 'Jupiter', 'Saturn', 'Uranus')\n    assert candidate('Earth', 'Earth') == ()\n    assert candidate('Mars', 'Earth') == ()\n    assert candidate('Jupiter', 'Makemake') == ()\n\ndef test_check():\n    check(bf)\n\ntest_check()\n",
+  "prediction": null,
+  "correct": null,
+  "raw_answer": [
+    "```python\nfrom typing import Tuple\n\ndef bf(planet1: str, planet2: str) -> Tuple[str, ...]:\n    \"\"\"\n    There are eight planets in our solar system: the closerst to the Sun \n    is Mercury, the next one is Venus, then Earth, Mars, Jupiter, Saturn, \n    Uranus, Neptune.\n    Write a function that takes two planet names as strings planet1 and planet2. \n    The function should return a tuple containing all planets whose orbits are \n    located between the orbit of planet1 and the orbit of planet2, sorted by \n    the proximity to the sun. \n    The function should return an empty tuple if planet1 or planet2\n    are not correct planet names. \n    Examples\n    >>> bf('Jupiter', 'Neptune')\n    ('Saturn', 'Uranus')\n    >>> bf('Earth', 'Mercury')\n    'Venus'\n    >>> bf('Mercury', 'Uranus')\n    ('Venus', 'Earth', 'Mars', 'Jupiter', 'Saturn')\n    \"\"\"\n    planets = ['Mercury', 'Venus', 'Earth', 'Mars', 'Jupiter', 'Saturn', 'Uranus', 'Neptune']\n    if planet1 not in planets or planet2 not in planets:\n        return ()\n    i, j = planets.index(planet1), planets.index(planet2)\n    lo, hi = sorted((i, j))\n    result = planets[lo+1:hi]\n    if len(result) == 1:\n        return result[0]\n    return tuple(result)\n```"
+  ],
+  "metrics": {
+    "run_id": "20260723-090830_eval_all_all_official-openai-gpt41_a4_r3_agentprune_humaneval_plus",
+    "run_type": "eval",
+    "repo": "agentprune",
+    "dataset": "humaneval_plus",
+    "index": 7,
+    "status": "unscored",
+    "error_type": null,
+    "error_message": null,
+    "task_score": null,
+    "input_tokens": 11325,
+    "cached_input_tokens": 0,
+    "cache_write_input_tokens": null,
+    "output_tokens": 2467,
+    "reasoning_tokens": 0,
+    "total_tokens": 13792,
+    "comm_tokens": null,
+    "response_models": "gpt-4.1-2025-04-14",
+    "api_input_cost_usd": 0.02265,
+    "api_cached_input_cost_usd": 0.0,
+    "api_cache_write_cost_usd": 0.0,
+    "api_output_cost_usd": 0.019736,
+    "api_cost_usd": 0.042386,
+    "llm_calls": 13,
+    "failed_llm_calls": 0,
+    "http_attempts": 14,
+    "pricing_missing_calls": 0,
+    "p50_latency_ms": 2353.115,
+    "p95_latency_ms": 4809.638,
+    "elapsed_sec": 36.072
+  }
+}

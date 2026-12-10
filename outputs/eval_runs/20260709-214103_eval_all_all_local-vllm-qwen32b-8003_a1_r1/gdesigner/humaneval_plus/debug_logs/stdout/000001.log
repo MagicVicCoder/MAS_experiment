@@ -1,0 +1,41 @@
+################system prompt:You are a programming expert. You will be given a function signature and its docstring by the user. You may be able to get the output results of other agents. They may have passed internal tests, but they may not be completely correct. Write your full implementation (restate the function signature). Use a Python code block to write your response. For example:
+```python
+print('Hello world!')
+```Do not include anything other than Python code blocks in your response. Do not change function names and input variable types in tasks.
+################user prompt:The task is:
+
+def is_nested(string: str) -> bool:
+    """
+    Create a function that takes a string as input which contains only square brackets.
+    The function should return True if and only if there is a valid subsequence of brackets 
+    where at least one bracket in the subsequence is nested.
+
+    >>> is_nested('[[]]')
+    True
+    >>> is_nested('[]]]]]]][[[[[]')
+    False
+    >>> is_nested('[][]')
+    False
+    >>> is_nested('[]')
+    False
+    >>> is_nested('[[][]]')
+    True
+    >>> is_nested('[[]][[')
+    True
+    """
+
+
+################response:```python
+def is_nested(string: str) -> bool:
+    depth = 0
+    max_depth = 0
+    for char in string:
+        if char == '[':
+            depth += 1
+            max_depth = max(max_depth, depth)
+        elif char == ']':
+            depth -= 1
+            if depth < 0:
+                return False  # Invalid sequence
+    return max_depth > 1 and depth == 0
+```

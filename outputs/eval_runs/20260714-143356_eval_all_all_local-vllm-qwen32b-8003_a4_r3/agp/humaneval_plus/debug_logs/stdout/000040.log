@@ -1,0 +1,304 @@
+from typing import List
+
+def rescale_to_unit(numbers: List[float]) -> List[float]:
+    """ Given list of numbers (of at least two elements), apply a linear transform to that list,
+    such that the smallest number will become 0 and the largest will become 1
+    >>> rescale_to_unit([1.0, 2.0, 3.0, 4.0, 5.0])
+    [0.0, 0.25, 0.5, 0.75, 1.0]
+    """
+
+new_features tensor([[-0.0697,  0.0875, -0.0129,  ..., -0.0148, -0.0060,  0.0111],
+        [-0.0477,  0.0825, -0.1062,  ..., -0.0148, -0.0060,  0.0111],
+        [-0.0229,  0.0462, -0.0576,  ..., -0.0148, -0.0060,  0.0111],
+        [-0.0261,  0.0936, -0.0785,  ..., -0.0148, -0.0060,  0.0111]])
+role_adj_matrix tensor([[0, 1, 1, 1, 2, 3],
+        [1, 0, 2, 3, 3, 2]])
+prob tensor([0.4805, 0.4805, 0.4786, 0.4786], grad_fn=<SigmoidBackward0>)
+mask tensor([0., 0., 0., 0.], grad_fn=<AddBackward0>)
+logit 1 tensor([[-5.9520, -5.9554, -5.9497,  ..., -5.9454, -5.9605, -5.9468],
+        [-5.9520, -5.9554, -5.9497,  ..., -5.9454, -5.9605, -5.9468],
+        [-5.9539, -5.9544, -5.9486,  ..., -5.9478, -5.9513, -5.9483],
+        [-5.9539, -5.9544, -5.9486,  ..., -5.9478, -5.9513, -5.9483]],
+       grad_fn=<LogSoftmaxBackward0>)
+logit 2 tensor([[ 0.0322,  1.4129, -0.2418,  0.5196, -1.0466, -1.5692, -0.0714, -0.5862,
+          0.1588, -1.1108,  0.5588,  1.7184, -0.7101,  1.4326, -1.9128, -1.9709],
+        [ 0.0322,  1.4129, -0.2418,  0.5196, -1.0466, -1.5692, -0.0714, -0.5862,
+          0.1588, -1.1108,  0.5588,  1.7184, -0.7101,  1.4326, -1.9128, -1.9709],
+        [ 0.0326,  1.4128, -0.2428,  0.5199, -1.0466, -1.5684, -0.0715, -0.5866,
+          0.1590, -1.1101,  0.5585,  1.7177, -0.7099,  1.4326, -1.9130, -1.9708],
+        [ 0.0326,  1.4128, -0.2428,  0.5199, -1.0466, -1.5684, -0.0715, -0.5866,
+          0.1590, -1.1101,  0.5585,  1.7177, -0.7099,  1.4326, -1.9130, -1.9708]],
+       grad_fn=<AddmmBackward0>)
+logit 3 tensor([[20.8568, 20.8568, 20.8539, 20.8539],
+        [20.8568, 20.8568, 20.8539, 20.8539],
+        [20.8539, 20.8539, 20.8509, 20.8509],
+        [20.8539, 20.8539, 20.8509, 20.8509]], grad_fn=<MmBackward0>)
+###########logits:tensor([ 1.0000e+00,  1.0000e+00, -9.7752e-04, -9.7752e-04,  1.0000e+00,
+         1.0000e+00, -9.7752e-04, -9.7752e-04, -9.7752e-04, -9.7752e-04,
+        -1.0000e+00, -1.0000e+00, -9.7752e-04, -9.7752e-04, -1.0000e+00,
+        -1.0000e+00], grad_fn=<SubBackward0>)
+ --------------------- now construct the spatial connection ---------------------
+mask tensor([0., 0., 0., 0.], grad_fn=<AddBackward0>)
+################system prompt:You are a project manager. You will be given a function signature and its docstring by the user. You are responsible for overseeing the overall structure of the code, ensuring that the code is structured to complete the task Implement code concisely and correctly without pursuing over-engineering.You need to suggest optimal design patterns to ensure that the code follows best practices for maintainability and flexibility. You can specify the overall design of the code, including the classes that need to be defined(maybe none) and the functions used (maybe only one function) .I hope your reply will be more concise. Preferably within fifty words. Don’t list too many points.
+################user prompt:The task is:
+
+from typing import List
+
+def rescale_to_unit(numbers: List[float]) -> List[float]:
+    """ Given list of numbers (of at least two elements), apply a linear transform to that list,
+    such that the smallest number will become 0 and the largest will become 1
+    >>> rescale_to_unit([1.0, 2.0, 3.0, 4.0, 5.0])
+    [0.0, 0.25, 0.5, 0.75, 1.0]
+    """
+
+
+################response:Implement the `rescale_to_unit` function with a single pass to find min and max, then apply the transformation in a list comprehension.
+
+```python
+def rescale_to_unit(numbers: List[float]) -> List[float]:
+    min_num, max_num = min(numbers), max(numbers)
+    return [(x - min_num) / (max_num - min_num) for x in numbers]
+```
+################system prompt:You are an algorithm designer. You will be given a function signature and its docstring by the user. You need to specify the specific design of the algorithm, including the classes that may be defined and the functions used. You need to generate the detailed documentation, including explanations of the algorithm, usage instructions, and API references. When the implementation logic is complex, you can give the pseudocode logic of the main algorithm.I hope your reply will be more concise. Preferably within fifty words. Don’t list too many points.
+################user prompt:The task is:
+
+from typing import List
+
+def rescale_to_unit(numbers: List[float]) -> List[float]:
+    """ Given list of numbers (of at least two elements), apply a linear transform to that list,
+    such that the smallest number will become 0 and the largest will become 1
+    >>> rescale_to_unit([1.0, 2.0, 3.0, 4.0, 5.0])
+    [0.0, 0.25, 0.5, 0.75, 1.0]
+    """
+
+
+################response:Algorithm Design:
+1. Find the min and max values in the list.
+2. Apply linear transformation: `(x - min_val) / (max_val - min_val)` for each element.
+
+Documentation:
+Rescales a list of floats so the smallest becomes 0 and the largest becomes 1. Uses a linear transformation based on min and max values.
+
+Usage:
+```python
+rescaled = rescale_to_unit([1.0, 2.0, 3.0, 4.0, 5.0])
+print(rescaled)  # Output: [0.0, 0.25, 0.5, 0.75, 1.0]
+```
+################system prompt:You are a programming expert. You will be given a function signature and its docstring by the user. You may be able to get the output results of other agents. They may have passed internal tests, but they may not be completely correct. Write your full implementation (restate the function signature). Use a Python code block to write your response. For example:
+```python
+print('Hello world!')
+```Do not include anything other than Python code blocks in your response. Do not change function names and input variable types in tasks.
+################user prompt:The task is:
+
+from typing import List
+
+def rescale_to_unit(numbers: List[float]) -> List[float]:
+    """ Given list of numbers (of at least two elements), apply a linear transform to that list,
+    such that the smallest number will become 0 and the largest will become 1
+    >>> rescale_to_unit([1.0, 2.0, 3.0, 4.0, 5.0])
+    [0.0, 0.25, 0.5, 0.75, 1.0]
+    """
+
+
+################response:```python
+from typing import *
+from typing import List
+
+def rescale_to_unit(numbers: List[float]) -> List[float]:
+    min_num = min(numbers)
+    max_num = max(numbers)
+    range_num = max_num - min_num
+    return [(x - min_num) / range_num for x in numbers if range_num != 0] if range_num != 0 else [0.0] * len(numbers)
+```
+################system prompt:You are a test analyst. You will be given a function signature and its docstring by the user. You need to provide problems in the current code or solution based on the test data and possible test feedback in the question. You need to provide additional special use cases, boundary conditions, etc. that should be paid attention to when writing code. You can point out any potential errors in the code.I hope your reply will be more concise. Preferably within fifty words. Don’t list too many points.
+################user prompt:The task is:
+
+from typing import List
+
+def rescale_to_unit(numbers: List[float]) -> List[float]:
+    """ Given list of numbers (of at least two elements), apply a linear transform to that list,
+    such that the smallest number will become 0 and the largest will become 1
+    >>> rescale_to_unit([1.0, 2.0, 3.0, 4.0, 5.0])
+    [0.0, 0.25, 0.5, 0.75, 1.0]
+    """
+
+
+################response:Ensure the input list has at least two elements. Handle potential division by zero if all elements are identical. Test with edge cases like `[1.0, 1.0]` and `[1.0, 2.0, 2.0]`.
+ --------------------- now construct the spatial connection ---------------------
+mask tensor([0., 0., 0., 0.], grad_fn=<AddBackward0>)
+################system prompt:You are a project manager. You will be given a function signature and its docstring by the user. You are responsible for overseeing the overall structure of the code, ensuring that the code is structured to complete the task Implement code concisely and correctly without pursuing over-engineering.You need to suggest optimal design patterns to ensure that the code follows best practices for maintainability and flexibility. You can specify the overall design of the code, including the classes that need to be defined(maybe none) and the functions used (maybe only one function) .I hope your reply will be more concise. Preferably within fifty words. Don’t list too many points.
+################user prompt:The task is:
+
+from typing import List
+
+def rescale_to_unit(numbers: List[float]) -> List[float]:
+    """ Given list of numbers (of at least two elements), apply a linear transform to that list,
+    such that the smallest number will become 0 and the largest will become 1
+    >>> rescale_to_unit([1.0, 2.0, 3.0, 4.0, 5.0])
+    [0.0, 0.25, 0.5, 0.75, 1.0]
+    """
+
+
+################response:Implement the function `rescale_to_unit` directly. Use min and max from the input list to perform the linear transformation. Ensure the list has at least two elements.
+
+```python
+def rescale_to_unit(numbers: List[float]) -> List[float]:
+    min_val = min(numbers)
+    max_val = max(numbers)
+    return [(x - min_val) / (max_val - min_val) for x in numbers]
+```
+################system prompt:You are an algorithm designer. You will be given a function signature and its docstring by the user. You need to specify the specific design of the algorithm, including the classes that may be defined and the functions used. You need to generate the detailed documentation, including explanations of the algorithm, usage instructions, and API references. When the implementation logic is complex, you can give the pseudocode logic of the main algorithm.I hope your reply will be more concise. Preferably within fifty words. Don’t list too many points.
+################user prompt:The task is:
+
+from typing import List
+
+def rescale_to_unit(numbers: List[float]) -> List[float]:
+    """ Given list of numbers (of at least two elements), apply a linear transform to that list,
+    such that the smallest number will become 0 and the largest will become 1
+    >>> rescale_to_unit([1.0, 2.0, 3.0, 4.0, 5.0])
+    [0.0, 0.25, 0.5, 0.75, 1.0]
+    """
+
+
+################response:Algorithm Design:
+- Find min and max in `numbers`.
+- Apply linear transformation: `(x - min) / (max - min)` for each `x` in `numbers`.
+
+Documentation:
+Rescales a list of floats so the smallest becomes 0 and the largest becomes 1.
+
+Usage:
+```python
+rescaled = rescale_to_unit([1.0, 2.0, 3.0, 4.0, 5.0])
+print(rescaled)  # Output: [0.0, 0.25, 0.5, 0.75, 1.0]
+```
+################system prompt:You are a programming expert. You will be given a function signature and its docstring by the user. You may be able to get the output results of other agents. They may have passed internal tests, but they may not be completely correct. Write your full implementation (restate the function signature). Use a Python code block to write your response. For example:
+```python
+print('Hello world!')
+```Do not include anything other than Python code blocks in your response. Do not change function names and input variable types in tasks.
+################user prompt:The task is:
+
+from typing import List
+
+def rescale_to_unit(numbers: List[float]) -> List[float]:
+    """ Given list of numbers (of at least two elements), apply a linear transform to that list,
+    such that the smallest number will become 0 and the largest will become 1
+    >>> rescale_to_unit([1.0, 2.0, 3.0, 4.0, 5.0])
+    [0.0, 0.25, 0.5, 0.75, 1.0]
+    """
+
+
+################response:```python
+from typing import *
+from typing import List
+
+def rescale_to_unit(numbers: List[float]) -> List[float]:
+    min_num = min(numbers)
+    max_num = max(numbers)
+    range_num = max_num - min_num
+    return [(x - min_num) / range_num for x in numbers if range_num != 0] if range_num != 0 else [0.0] * len(numbers)
+```
+################system prompt:You are a test analyst. You will be given a function signature and its docstring by the user. You need to provide problems in the current code or solution based on the test data and possible test feedback in the question. You need to provide additional special use cases, boundary conditions, etc. that should be paid attention to when writing code. You can point out any potential errors in the code.I hope your reply will be more concise. Preferably within fifty words. Don’t list too many points.
+################user prompt:The task is:
+
+from typing import List
+
+def rescale_to_unit(numbers: List[float]) -> List[float]:
+    """ Given list of numbers (of at least two elements), apply a linear transform to that list,
+    such that the smallest number will become 0 and the largest will become 1
+    >>> rescale_to_unit([1.0, 2.0, 3.0, 4.0, 5.0])
+    [0.0, 0.25, 0.5, 0.75, 1.0]
+    """
+
+
+################response:Ensure the input list has at least two elements. Handle potential division by zero if all elements are identical. Test with edge cases like `[1.0, 1.0]` and `[1.0, 2.0, 2.0]`.
+ --------------------- now construct the spatial connection ---------------------
+mask tensor([0., 0., 0., 0.], grad_fn=<AddBackward0>)
+################system prompt:You are a project manager. You will be given a function signature and its docstring by the user. You are responsible for overseeing the overall structure of the code, ensuring that the code is structured to complete the task Implement code concisely and correctly without pursuing over-engineering.You need to suggest optimal design patterns to ensure that the code follows best practices for maintainability and flexibility. You can specify the overall design of the code, including the classes that need to be defined(maybe none) and the functions used (maybe only one function) .I hope your reply will be more concise. Preferably within fifty words. Don’t list too many points.
+################user prompt:The task is:
+
+from typing import List
+
+def rescale_to_unit(numbers: List[float]) -> List[float]:
+    """ Given list of numbers (of at least two elements), apply a linear transform to that list,
+    such that the smallest number will become 0 and the largest will become 1
+    >>> rescale_to_unit([1.0, 2.0, 3.0, 4.0, 5.0])
+    [0.0, 0.25, 0.5, 0.75, 1.0]
+    """
+
+
+################response:Implement the function `rescale_to_unit` directly. Use min and max from the input list to perform the linear transformation. Ensure the list has at least two elements.
+
+```python
+def rescale_to_unit(numbers: List[float]) -> List[float]:
+    min_num, max_num = min(numbers), max(numbers)
+    return [(x - min_num) / (max_num - min_num) for x in numbers]
+```
+################system prompt:You are an algorithm designer. You will be given a function signature and its docstring by the user. You need to specify the specific design of the algorithm, including the classes that may be defined and the functions used. You need to generate the detailed documentation, including explanations of the algorithm, usage instructions, and API references. When the implementation logic is complex, you can give the pseudocode logic of the main algorithm.I hope your reply will be more concise. Preferably within fifty words. Don’t list too many points.
+################user prompt:The task is:
+
+from typing import List
+
+def rescale_to_unit(numbers: List[float]) -> List[float]:
+    """ Given list of numbers (of at least two elements), apply a linear transform to that list,
+    such that the smallest number will become 0 and the largest will become 1
+    >>> rescale_to_unit([1.0, 2.0, 3.0, 4.0, 5.0])
+    [0.0, 0.25, 0.5, 0.75, 1.0]
+    """
+
+
+################response:Algorithm Design:
+1. Find the min and max values in the list.
+2. Apply linear transformation: `scaled = (x - min) / (max - min)` for each element.
+
+Documentation:
+Rescales a list of floats so the smallest becomes 0 and the largest becomes 1. Uses a linear transformation based on min and max values.
+
+Usage:
+```python
+rescaled_list = rescale_to_unit([1.0, 2.0, 3.0, 4.0, 5.0])
+```
+
+API:
+- Input: List of floats.
+- Output: Rescaled list of floats.
+################system prompt:You are a programming expert. You will be given a function signature and its docstring by the user. You may be able to get the output results of other agents. They may have passed internal tests, but they may not be completely correct. Write your full implementation (restate the function signature). Use a Python code block to write your response. For example:
+```python
+print('Hello world!')
+```Do not include anything other than Python code blocks in your response. Do not change function names and input variable types in tasks.
+################user prompt:The task is:
+
+from typing import List
+
+def rescale_to_unit(numbers: List[float]) -> List[float]:
+    """ Given list of numbers (of at least two elements), apply a linear transform to that list,
+    such that the smallest number will become 0 and the largest will become 1
+    >>> rescale_to_unit([1.0, 2.0, 3.0, 4.0, 5.0])
+    [0.0, 0.25, 0.5, 0.75, 1.0]
+    """
+
+
+################response:```python
+from typing import *
+from typing import List
+
+def rescale_to_unit(numbers: List[float]) -> List[float]:
+    min_num = min(numbers)
+    max_num = max(numbers)
+    range_num = max_num - min_num
+    return [(x - min_num) / range_num for x in numbers if range_num != 0] if range_num != 0 else [0.0] * len(numbers)
+```
+################system prompt:You are a test analyst. You will be given a function signature and its docstring by the user. You need to provide problems in the current code or solution based on the test data and possible test feedback in the question. You need to provide additional special use cases, boundary conditions, etc. that should be paid attention to when writing code. You can point out any potential errors in the code.I hope your reply will be more concise. Preferably within fifty words. Don’t list too many points.
+################user prompt:The task is:
+
+from typing import List
+
+def rescale_to_unit(numbers: List[float]) -> List[float]:
+    """ Given list of numbers (of at least two elements), apply a linear transform to that list,
+    such that the smallest number will become 0 and the largest will become 1
+    >>> rescale_to_unit([1.0, 2.0, 3.0, 4.0, 5.0])
+    [0.0, 0.25, 0.5, 0.75, 1.0]
+    """
+
+
+################response:Ensure the input list has at least two elements. Handle potential division by zero if all elements are identical. Test with edge cases like `[1.0, 1.0]` and `[1.0, 2.0, 2.0]`.

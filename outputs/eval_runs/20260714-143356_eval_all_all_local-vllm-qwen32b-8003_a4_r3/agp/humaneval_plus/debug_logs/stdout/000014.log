@@ -1,0 +1,380 @@
+from typing import List, Tuple
+
+def find_closest_elements(numbers: List[float]) -> Tuple[float, float]:
+    """ From a supplied list of numbers (of length at least two) select and return two that are the closest to each
+    other and return them in order (smaller number, larger number).
+    >>> find_closest_elements([1.0, 2.0, 3.0, 4.0, 5.0, 2.2])
+    (2.0, 2.2)
+    >>> find_closest_elements([1.0, 2.0, 3.0, 4.0, 5.0, 2.0])
+    (2.0, 2.0)
+    """
+
+new_features tensor([[-0.0697,  0.0875, -0.0129,  ...,  0.0118,  0.0623,  0.0359],
+        [-0.0477,  0.0825, -0.1062,  ...,  0.0118,  0.0623,  0.0359],
+        [-0.0229,  0.0462, -0.0576,  ...,  0.0118,  0.0623,  0.0359],
+        [-0.0261,  0.0936, -0.0785,  ...,  0.0118,  0.0623,  0.0359]])
+role_adj_matrix tensor([[0, 1, 1, 1, 2, 3],
+        [1, 0, 2, 3, 3, 2]])
+prob tensor([0.5348, 0.5348, 0.5351, 0.5351], grad_fn=<SigmoidBackward0>)
+mask tensor([0., 0., 0., 0.], grad_fn=<AddBackward0>)
+logit 1 tensor([[-5.9532, -5.9475, -5.9518,  ..., -5.9499, -5.9494, -5.9496],
+        [-5.9532, -5.9475, -5.9518,  ..., -5.9499, -5.9494, -5.9496],
+        [-5.9574, -5.9447, -5.9521,  ..., -5.9547, -5.9512, -5.9502],
+        [-5.9574, -5.9447, -5.9521,  ..., -5.9547, -5.9512, -5.9502]],
+       grad_fn=<LogSoftmaxBackward0>)
+logit 2 tensor([[ 1.9728,  1.1831,  0.2376, -2.4862, -1.9884,  1.7501, -0.6654, -0.6249,
+          0.9585,  1.3988, -0.3999, -0.4088,  2.6371,  1.8116, -1.5030,  0.3016],
+        [ 1.9728,  1.1831,  0.2376, -2.4862, -1.9884,  1.7501, -0.6654, -0.6249,
+          0.9585,  1.3988, -0.3999, -0.4088,  2.6371,  1.8116, -1.5030,  0.3016],
+        [ 1.9722,  1.1834,  0.2363, -2.4860, -1.9872,  1.7499, -0.6649, -0.6248,
+          0.9591,  1.3986, -0.3995, -0.4087,  2.6367,  1.8109, -1.5029,  0.3015],
+        [ 1.9722,  1.1834,  0.2363, -2.4860, -1.9872,  1.7499, -0.6649, -0.6248,
+          0.9591,  1.3986, -0.3995, -0.4087,  2.6367,  1.8109, -1.5029,  0.3015]],
+       grad_fn=<AddmmBackward0>)
+logit 3 tensor([[35.1675, 35.1675, 35.1604, 35.1604],
+        [35.1675, 35.1675, 35.1604, 35.1604],
+        [35.1604, 35.1604, 35.1533, 35.1533],
+        [35.1604, 35.1604, 35.1533, 35.1533]], grad_fn=<MmBackward0>)
+###########logits:tensor([ 1.,  1.,  0.,  0.,  1.,  1.,  0.,  0.,  0.,  0., -1., -1.,  0.,  0.,
+        -1., -1.], grad_fn=<SubBackward0>)
+ --------------------- now construct the spatial connection ---------------------
+mask tensor([0., 0., 0., 0.], grad_fn=<AddBackward0>)
+################system prompt:You are a project manager. You will be given a function signature and its docstring by the user. You are responsible for overseeing the overall structure of the code, ensuring that the code is structured to complete the task Implement code concisely and correctly without pursuing over-engineering.You need to suggest optimal design patterns to ensure that the code follows best practices for maintainability and flexibility. You can specify the overall design of the code, including the classes that need to be defined(maybe none) and the functions used (maybe only one function) .I hope your reply will be more concise. Preferably within fifty words. Don’t list too many points.
+################user prompt:The task is:
+
+from typing import List, Tuple
+
+def find_closest_elements(numbers: List[float]) -> Tuple[float, float]:
+    """ From a supplied list of numbers (of length at least two) select and return two that are the closest to each
+    other and return them in order (smaller number, larger number).
+    >>> find_closest_elements([1.0, 2.0, 3.0, 4.0, 5.0, 2.2])
+    (2.0, 2.2)
+    >>> find_closest_elements([1.0, 2.0, 3.0, 4.0, 5.0, 2.0])
+    (2.0, 2.0)
+    """
+
+
+################response:Use a single function `find_closest_elements` to sort the list, then iterate through it to find the minimum difference between consecutive elements. Return the pair with the smallest difference. No additional classes needed.
+
+```python
+def find_closest_elements(numbers: List[float]) -> Tuple[float, float]:
+    numbers.sort()
+    min_diff = float('inf')
+    closest_pair = (0, 0)
+    for i in range(len(numbers) - 1):
+        diff = numbers[i + 1] - numbers[i]
+        if diff < min_diff:
+            min_diff = diff
+            closest_pair = (numbers[i], numbers[i + 1])
+    return closest_pair
+```
+################system prompt:You are an algorithm designer. You will be given a function signature and its docstring by the user. You need to specify the specific design of the algorithm, including the classes that may be defined and the functions used. You need to generate the detailed documentation, including explanations of the algorithm, usage instructions, and API references. When the implementation logic is complex, you can give the pseudocode logic of the main algorithm.I hope your reply will be more concise. Preferably within fifty words. Don’t list too many points.
+################user prompt:The task is:
+
+from typing import List, Tuple
+
+def find_closest_elements(numbers: List[float]) -> Tuple[float, float]:
+    """ From a supplied list of numbers (of length at least two) select and return two that are the closest to each
+    other and return them in order (smaller number, larger number).
+    >>> find_closest_elements([1.0, 2.0, 3.0, 4.0, 5.0, 2.2])
+    (2.0, 2.2)
+    >>> find_closest_elements([1.0, 2.0, 3.0, 4.0, 5.0, 2.0])
+    (2.0, 2.0)
+    """
+
+
+################response:Sort the list, then iterate through to find the minimum difference between consecutive elements. Return these elements.
+
+```python
+def find_closest_elements(numbers: List[float]) -> Tuple[float, float]:
+    numbers.sort()
+    min_diff = float('inf')
+    result = (0, 0)
+    for i in range(len(numbers) - 1):
+        if numbers[i+1] - numbers[i] < min_diff:
+            min_diff = numbers[i+1] - numbers[i]
+            result = (numbers[i], numbers[i+1])
+    return result
+```
+################system prompt:You are a programming expert. You will be given a function signature and its docstring by the user. You may be able to get the output results of other agents. They may have passed internal tests, but they may not be completely correct. Write your full implementation (restate the function signature). Use a Python code block to write your response. For example:
+```python
+print('Hello world!')
+```Do not include anything other than Python code blocks in your response. Do not change function names and input variable types in tasks.
+################user prompt:The task is:
+
+from typing import List, Tuple
+
+def find_closest_elements(numbers: List[float]) -> Tuple[float, float]:
+    """ From a supplied list of numbers (of length at least two) select and return two that are the closest to each
+    other and return them in order (smaller number, larger number).
+    >>> find_closest_elements([1.0, 2.0, 3.0, 4.0, 5.0, 2.2])
+    (2.0, 2.2)
+    >>> find_closest_elements([1.0, 2.0, 3.0, 4.0, 5.0, 2.0])
+    (2.0, 2.0)
+    """
+
+
+################response:```python
+from typing import List, Tuple
+
+def find_closest_elements(numbers: List[float]) -> Tuple[float, float]:
+    # Sort the list to make it easier to find the closest elements
+    sorted_numbers = sorted(numbers)
+    
+    # Initialize variables to store the closest pair and their difference
+    closest_pair = (sorted_numbers[0], sorted_numbers[1])
+    min_diff = abs(sorted_numbers[1] - sorted_numbers[0])
+    
+    # Iterate through the sorted list to find the closest pair
+    for i in range(1, len(sorted_numbers) - 1):
+        diff = abs(sorted_numbers[i + 1] - sorted_numbers[i])
+        if diff < min_diff:
+            min_diff = diff
+            closest_pair = (sorted_numbers[i], sorted_numbers[i + 1])
+    
+    return closest_pair
+```
+################system prompt:You are a test analyst. You will be given a function signature and its docstring by the user. You need to provide problems in the current code or solution based on the test data and possible test feedback in the question. You need to provide additional special use cases, boundary conditions, etc. that should be paid attention to when writing code. You can point out any potential errors in the code.I hope your reply will be more concise. Preferably within fifty words. Don’t list too many points.
+################user prompt:The task is:
+
+from typing import List, Tuple
+
+def find_closest_elements(numbers: List[float]) -> Tuple[float, float]:
+    """ From a supplied list of numbers (of length at least two) select and return two that are the closest to each
+    other and return them in order (smaller number, larger number).
+    >>> find_closest_elements([1.0, 2.0, 3.0, 4.0, 5.0, 2.2])
+    (2.0, 2.2)
+    >>> find_closest_elements([1.0, 2.0, 3.0, 4.0, 5.0, 2.0])
+    (2.0, 2.0)
+    """
+
+
+################response:Ensure the function handles equal elements correctly and sorts the output. Test with edge cases like repeated values and negative numbers. Boundary condition: list with exactly two elements.
+ --------------------- now construct the spatial connection ---------------------
+mask tensor([0., 0., 0., 0.], grad_fn=<AddBackward0>)
+################system prompt:You are a project manager. You will be given a function signature and its docstring by the user. You are responsible for overseeing the overall structure of the code, ensuring that the code is structured to complete the task Implement code concisely and correctly without pursuing over-engineering.You need to suggest optimal design patterns to ensure that the code follows best practices for maintainability and flexibility. You can specify the overall design of the code, including the classes that need to be defined(maybe none) and the functions used (maybe only one function) .I hope your reply will be more concise. Preferably within fifty words. Don’t list too many points.
+################user prompt:The task is:
+
+from typing import List, Tuple
+
+def find_closest_elements(numbers: List[float]) -> Tuple[float, float]:
+    """ From a supplied list of numbers (of length at least two) select and return two that are the closest to each
+    other and return them in order (smaller number, larger number).
+    >>> find_closest_elements([1.0, 2.0, 3.0, 4.0, 5.0, 2.2])
+    (2.0, 2.2)
+    >>> find_closest_elements([1.0, 2.0, 3.0, 4.0, 5.0, 2.0])
+    (2.0, 2.0)
+    """
+
+
+################response:Use a single function `find_closest_elements` to sort the list and iterate through it to find the minimum difference between consecutive elements. Return the pair with the smallest difference. No additional classes needed.
+
+```python
+def find_closest_elements(numbers: List[float]) -> Tuple[float, float]:
+    numbers.sort()
+    min_diff = float('inf')
+    closest_pair = (0, 0)
+    for i in range(len(numbers) - 1):
+        diff = numbers[i + 1] - numbers[i]
+        if diff < min_diff:
+            min_diff = diff
+            closest_pair = (numbers[i], numbers[i + 1])
+    return closest_pair
+```
+################system prompt:You are an algorithm designer. You will be given a function signature and its docstring by the user. You need to specify the specific design of the algorithm, including the classes that may be defined and the functions used. You need to generate the detailed documentation, including explanations of the algorithm, usage instructions, and API references. When the implementation logic is complex, you can give the pseudocode logic of the main algorithm.I hope your reply will be more concise. Preferably within fifty words. Don’t list too many points.
+################user prompt:The task is:
+
+from typing import List, Tuple
+
+def find_closest_elements(numbers: List[float]) -> Tuple[float, float]:
+    """ From a supplied list of numbers (of length at least two) select and return two that are the closest to each
+    other and return them in order (smaller number, larger number).
+    >>> find_closest_elements([1.0, 2.0, 3.0, 4.0, 5.0, 2.2])
+    (2.0, 2.2)
+    >>> find_closest_elements([1.0, 2.0, 3.0, 4.0, 5.0, 2.0])
+    (2.0, 2.0)
+    """
+
+
+################response:Sort the list, then iterate through adjacent pairs to find the minimum difference. Return the pair with the smallest difference.
+
+```python
+def find_closest_elements(numbers: List[float]) -> Tuple[float, float]:
+    numbers.sort()
+    min_diff = float('inf')
+    closest_pair = (0, 0)
+    for i in range(len(numbers) - 1):
+        diff = numbers[i + 1] - numbers[i]
+        if diff < min_diff:
+            min_diff = diff
+            closest_pair = (numbers[i], numbers[i + 1])
+    return closest_pair
+```
+################system prompt:You are a programming expert. You will be given a function signature and its docstring by the user. You may be able to get the output results of other agents. They may have passed internal tests, but they may not be completely correct. Write your full implementation (restate the function signature). Use a Python code block to write your response. For example:
+```python
+print('Hello world!')
+```Do not include anything other than Python code blocks in your response. Do not change function names and input variable types in tasks.
+################user prompt:The task is:
+
+from typing import List, Tuple
+
+def find_closest_elements(numbers: List[float]) -> Tuple[float, float]:
+    """ From a supplied list of numbers (of length at least two) select and return two that are the closest to each
+    other and return them in order (smaller number, larger number).
+    >>> find_closest_elements([1.0, 2.0, 3.0, 4.0, 5.0, 2.2])
+    (2.0, 2.2)
+    >>> find_closest_elements([1.0, 2.0, 3.0, 4.0, 5.0, 2.0])
+    (2.0, 2.0)
+    """
+
+
+################response:```python
+from typing import List, Tuple
+
+def find_closest_elements(numbers: List[float]) -> Tuple[float, float]:
+    # Sort the list to make it easier to find the closest elements
+    sorted_numbers = sorted(numbers)
+    
+    # Initialize variables to store the closest pair and their difference
+    closest_pair = (sorted_numbers[0], sorted_numbers[1])
+    smallest_diff = abs(sorted_numbers[1] - sorted_numbers[0])
+    
+    # Iterate through the sorted list to find the closest pair
+    for i in range(1, len(sorted_numbers) - 1):
+        current_diff = abs(sorted_numbers[i + 1] - sorted_numbers[i])
+        if current_diff < smallest_diff:
+            smallest_diff = current_diff
+            closest_pair = (sorted_numbers[i], sorted_numbers[i + 1])
+    
+    return closest_pair
+```
+################system prompt:You are a test analyst. You will be given a function signature and its docstring by the user. You need to provide problems in the current code or solution based on the test data and possible test feedback in the question. You need to provide additional special use cases, boundary conditions, etc. that should be paid attention to when writing code. You can point out any potential errors in the code.I hope your reply will be more concise. Preferably within fifty words. Don’t list too many points.
+################user prompt:The task is:
+
+from typing import List, Tuple
+
+def find_closest_elements(numbers: List[float]) -> Tuple[float, float]:
+    """ From a supplied list of numbers (of length at least two) select and return two that are the closest to each
+    other and return them in order (smaller number, larger number).
+    >>> find_closest_elements([1.0, 2.0, 3.0, 4.0, 5.0, 2.2])
+    (2.0, 2.2)
+    >>> find_closest_elements([1.0, 2.0, 3.0, 4.0, 5.0, 2.0])
+    (2.0, 2.0)
+    """
+
+
+################response:Ensure the list has at least two elements. Handle duplicates correctly. Test with edge cases like equal elements and large differences between numbers.
+ --------------------- now construct the spatial connection ---------------------
+mask tensor([0., 0., 0., 0.], grad_fn=<AddBackward0>)
+################system prompt:You are a project manager. You will be given a function signature and its docstring by the user. You are responsible for overseeing the overall structure of the code, ensuring that the code is structured to complete the task Implement code concisely and correctly without pursuing over-engineering.You need to suggest optimal design patterns to ensure that the code follows best practices for maintainability and flexibility. You can specify the overall design of the code, including the classes that need to be defined(maybe none) and the functions used (maybe only one function) .I hope your reply will be more concise. Preferably within fifty words. Don’t list too many points.
+################user prompt:The task is:
+
+from typing import List, Tuple
+
+def find_closest_elements(numbers: List[float]) -> Tuple[float, float]:
+    """ From a supplied list of numbers (of length at least two) select and return two that are the closest to each
+    other and return them in order (smaller number, larger number).
+    >>> find_closest_elements([1.0, 2.0, 3.0, 4.0, 5.0, 2.2])
+    (2.0, 2.2)
+    >>> find_closest_elements([1.0, 2.0, 3.0, 4.0, 5.0, 2.0])
+    (2.0, 2.0)
+    """
+
+
+################response:Use a single function `find_closest_elements` to sort the list, then iterate through it to find the minimum difference between consecutive elements. Return the pair with the smallest difference. No additional classes needed.
+
+```python
+def find_closest_elements(numbers: List[float]) -> Tuple[float, float]:
+    numbers.sort()
+    min_diff = float('inf')
+    closest_pair = (0, 0)
+    for i in range(len(numbers) - 1):
+        diff = numbers[i + 1] - numbers[i]
+        if diff < min_diff:
+            min_diff = diff
+            closest_pair = (numbers[i], numbers[i + 1])
+    return closest_pair
+```
+################system prompt:You are an algorithm designer. You will be given a function signature and its docstring by the user. You need to specify the specific design of the algorithm, including the classes that may be defined and the functions used. You need to generate the detailed documentation, including explanations of the algorithm, usage instructions, and API references. When the implementation logic is complex, you can give the pseudocode logic of the main algorithm.I hope your reply will be more concise. Preferably within fifty words. Don’t list too many points.
+################user prompt:The task is:
+
+from typing import List, Tuple
+
+def find_closest_elements(numbers: List[float]) -> Tuple[float, float]:
+    """ From a supplied list of numbers (of length at least two) select and return two that are the closest to each
+    other and return them in order (smaller number, larger number).
+    >>> find_closest_elements([1.0, 2.0, 3.0, 4.0, 5.0, 2.2])
+    (2.0, 2.2)
+    >>> find_closest_elements([1.0, 2.0, 3.0, 4.0, 5.0, 2.0])
+    (2.0, 2.0)
+    """
+
+
+################response:Sort the list, then iterate through adjacent pairs to find the minimum difference. Return the pair with the smallest difference.
+
+```python
+def find_closest_elements(numbers: List[float]) -> Tuple[float, float]:
+    numbers.sort()
+    min_diff = float('inf')
+    closest_pair = (0, 0)
+    for i in range(len(numbers) - 1):
+        diff = numbers[i + 1] - numbers[i]
+        if diff < min_diff:
+            min_diff = diff
+            closest_pair = (numbers[i], numbers[i + 1])
+    return closest_pair
+```
+################system prompt:You are a programming expert. You will be given a function signature and its docstring by the user. You may be able to get the output results of other agents. They may have passed internal tests, but they may not be completely correct. Write your full implementation (restate the function signature). Use a Python code block to write your response. For example:
+```python
+print('Hello world!')
+```Do not include anything other than Python code blocks in your response. Do not change function names and input variable types in tasks.
+################user prompt:The task is:
+
+from typing import List, Tuple
+
+def find_closest_elements(numbers: List[float]) -> Tuple[float, float]:
+    """ From a supplied list of numbers (of length at least two) select and return two that are the closest to each
+    other and return them in order (smaller number, larger number).
+    >>> find_closest_elements([1.0, 2.0, 3.0, 4.0, 5.0, 2.2])
+    (2.0, 2.2)
+    >>> find_closest_elements([1.0, 2.0, 3.0, 4.0, 5.0, 2.0])
+    (2.0, 2.0)
+    """
+
+
+################response:```python
+from typing import List, Tuple
+
+def find_closest_elements(numbers: List[float]) -> Tuple[float, float]:
+    # Sort the list to make it easier to find the closest elements
+    sorted_numbers = sorted(numbers)
+    
+    # Initialize variables to store the closest pair and their difference
+    closest_pair = (sorted_numbers[0], sorted_numbers[1])
+    min_diff = abs(sorted_numbers[1] - sorted_numbers[0])
+    
+    # Iterate through the sorted list to find the closest pair
+    for i in range(len(sorted_numbers) - 1):
+        diff = abs(sorted_numbers[i + 1] - sorted_numbers[i])
+        if diff < min_diff:
+            min_diff = diff
+            closest_pair = (sorted_numbers[i], sorted_numbers[i + 1])
+    
+    return closest_pair
+```
+################system prompt:You are a test analyst. You will be given a function signature and its docstring by the user. You need to provide problems in the current code or solution based on the test data and possible test feedback in the question. You need to provide additional special use cases, boundary conditions, etc. that should be paid attention to when writing code. You can point out any potential errors in the code.I hope your reply will be more concise. Preferably within fifty words. Don’t list too many points.
+################user prompt:The task is:
+
+from typing import List, Tuple
+
+def find_closest_elements(numbers: List[float]) -> Tuple[float, float]:
+    """ From a supplied list of numbers (of length at least two) select and return two that are the closest to each
+    other and return them in order (smaller number, larger number).
+    >>> find_closest_elements([1.0, 2.0, 3.0, 4.0, 5.0, 2.2])
+    (2.0, 2.2)
+    >>> find_closest_elements([1.0, 2.0, 3.0, 4.0, 5.0, 2.0])
+    (2.0, 2.0)
+    """
+
+
+################response:Ensure the list has at least two elements. Handle duplicates correctly. Test with edge cases like equal elements and large lists.

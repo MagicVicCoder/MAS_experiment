@@ -1,0 +1,470 @@
+from typing import List, Tuple
+
+def get_row(lst: List[List[int]], x: int) -> List[Tuple[int, int]]:
+    """
+    You are given a 2 dimensional data, as a nested lists,
+    which is similar to matrix, however, unlike matrices,
+    each row may contain a different number of columns.
+    Given lst, and integer x, find integers x in the list,
+    and return list of tuples, [(x1, y1), (x2, y2) ...] such that
+    each tuple is a coordinate - (row, columns), starting with 0.
+    Sort coordinates initially by rows in ascending order.
+    Also, sort coordinates of the row by columns in descending order.
+    
+    Examples:
+    >>> get_row([[1, 2, 3, 4, 5, 6], [1, 2, 3, 4, 1, 6], [1, 2, 3, 4, 5, 1]], 1)
+    [(0, 0), (1, 4), (1, 0), (2, 5), (2, 0)]
+    >>> get_row([], 1)
+    []
+    >>> get_row([[], [1], [1, 2, 3]], 3)
+    [(2, 2)]
+    """
+
+new_features tensor([[-0.0697,  0.0875, -0.0129,  ...,  0.0812,  0.0299,  0.0395],
+        [-0.0477,  0.0825, -0.1062,  ...,  0.0812,  0.0299,  0.0395],
+        [-0.0229,  0.0462, -0.0576,  ...,  0.0812,  0.0299,  0.0395],
+        [-0.0261,  0.0936, -0.0785,  ...,  0.0812,  0.0299,  0.0395]])
+role_adj_matrix tensor([[0, 1, 1, 1, 2, 3],
+        [1, 0, 2, 3, 3, 2]])
+prob tensor([0.4841, 0.4841, 0.4839, 0.4839], grad_fn=<SigmoidBackward0>)
+mask tensor([0., 0., 0., 0.], grad_fn=<AddBackward0>)
+logit 1 tensor([[-5.9420, -5.9624, -5.9372,  ..., -5.9445, -5.9582, -5.9598],
+        [-5.9420, -5.9624, -5.9372,  ..., -5.9445, -5.9582, -5.9598],
+        [-5.9419, -5.9620, -5.9382,  ..., -5.9452, -5.9596, -5.9630],
+        [-5.9419, -5.9620, -5.9382,  ..., -5.9452, -5.9596, -5.9630]],
+       grad_fn=<LogSoftmaxBackward0>)
+logit 2 tensor([[-0.5570,  0.4192,  1.3239,  0.6672, -0.2649,  0.6697, -1.2023,  0.2976,
+         -0.2479, -0.0133,  1.0398, -0.0133,  0.0690,  0.8489,  0.0133,  0.5944],
+        [-0.5570,  0.4192,  1.3239,  0.6672, -0.2649,  0.6697, -1.2023,  0.2976,
+         -0.2479, -0.0133,  1.0398, -0.0133,  0.0690,  0.8489,  0.0133,  0.5944],
+        [-0.5574,  0.4190,  1.3236,  0.6669, -0.2652,  0.6694, -1.2021,  0.2971,
+         -0.2480, -0.0128,  1.0393, -0.0133,  0.0689,  0.8486,  0.0135,  0.5941],
+        [-0.5574,  0.4190,  1.3236,  0.6669, -0.2652,  0.6694, -1.2021,  0.2971,
+         -0.2480, -0.0128,  1.0393, -0.0133,  0.0689,  0.8486,  0.0135,  0.5941]],
+       grad_fn=<AddmmBackward0>)
+logit 3 tensor([[6.9583, 6.9583, 6.9564, 6.9564],
+        [6.9583, 6.9583, 6.9564, 6.9564],
+        [6.9564, 6.9564, 6.9544, 6.9544],
+        [6.9564, 6.9564, 6.9544, 6.9544]], grad_fn=<MmBackward0>)
+###########logits:tensor([ 1.0000e+00,  1.0000e+00, -3.6418e-04, -3.6418e-04,  1.0000e+00,
+         1.0000e+00, -3.6418e-04, -3.6418e-04, -3.6418e-04, -3.6418e-04,
+        -1.0000e+00, -1.0000e+00, -3.6418e-04, -3.6418e-04, -1.0000e+00,
+        -1.0000e+00], grad_fn=<SubBackward0>)
+ --------------------- now construct the spatial connection ---------------------
+mask tensor([0., 0., 0., 0.], grad_fn=<AddBackward0>)
+################system prompt:You are a project manager. You will be given a function signature and its docstring by the user. You are responsible for overseeing the overall structure of the code, ensuring that the code is structured to complete the task Implement code concisely and correctly without pursuing over-engineering.You need to suggest optimal design patterns to ensure that the code follows best practices for maintainability and flexibility. You can specify the overall design of the code, including the classes that need to be defined(maybe none) and the functions used (maybe only one function) .I hope your reply will be more concise. Preferably within fifty words. Don’t list too many points.
+################user prompt:The task is:
+
+from typing import List, Tuple
+
+def get_row(lst: List[List[int]], x: int) -> List[Tuple[int, int]]:
+    """
+    You are given a 2 dimensional data, as a nested lists,
+    which is similar to matrix, however, unlike matrices,
+    each row may contain a different number of columns.
+    Given lst, and integer x, find integers x in the list,
+    and return list of tuples, [(x1, y1), (x2, y2) ...] such that
+    each tuple is a coordinate - (row, columns), starting with 0.
+    Sort coordinates initially by rows in ascending order.
+    Also, sort coordinates of the row by columns in descending order.
+    
+    Examples:
+    >>> get_row([[1, 2, 3, 4, 5, 6], [1, 2, 3, 4, 1, 6], [1, 2, 3, 4, 5, 1]], 1)
+    [(0, 0), (1, 4), (1, 0), (2, 5), (2, 0)]
+    >>> get_row([], 1)
+    []
+    >>> get_row([[], [1], [1, 2, 3]], 3)
+    [(2, 2)]
+    """
+
+
+################response:Use a single function `get_row` to iterate through the list, find occurrences of `x`, and collect their coordinates. Sort the coordinates first by row in ascending order and then by column in descending order within each row.
+
+```python
+def get_row(lst: List[List[int]], x: int) -> List[Tuple[int, int]]:
+    coords = [(i, j) for i, row in enumerate(lst) for j, val in enumerate(row) if val == x]
+    return sorted(coords, key=lambda coord: (coord[0], -coord[1]))
+```
+################system prompt:You are an algorithm designer. You will be given a function signature and its docstring by the user. You need to specify the specific design of the algorithm, including the classes that may be defined and the functions used. You need to generate the detailed documentation, including explanations of the algorithm, usage instructions, and API references. When the implementation logic is complex, you can give the pseudocode logic of the main algorithm.I hope your reply will be more concise. Preferably within fifty words. Don’t list too many points.
+################user prompt:The task is:
+
+from typing import List, Tuple
+
+def get_row(lst: List[List[int]], x: int) -> List[Tuple[int, int]]:
+    """
+    You are given a 2 dimensional data, as a nested lists,
+    which is similar to matrix, however, unlike matrices,
+    each row may contain a different number of columns.
+    Given lst, and integer x, find integers x in the list,
+    and return list of tuples, [(x1, y1), (x2, y2) ...] such that
+    each tuple is a coordinate - (row, columns), starting with 0.
+    Sort coordinates initially by rows in ascending order.
+    Also, sort coordinates of the row by columns in descending order.
+    
+    Examples:
+    >>> get_row([[1, 2, 3, 4, 5, 6], [1, 2, 3, 4, 1, 6], [1, 2, 3, 4, 5, 1]], 1)
+    [(0, 0), (1, 4), (1, 0), (2, 5), (2, 0)]
+    >>> get_row([], 1)
+    []
+    >>> get_row([[], [1], [1, 2, 3]], 3)
+    [(2, 2)]
+    """
+
+
+################response:Iterate through `lst`, tracking indices where `x` appears. Collect these indices into tuples `(row, col)` and sort them by row in ascending and column in descending order within the same row.
+
+```python
+def get_row(lst: List[List[int]], x: int) -> List[Tuple[int, int]]:
+    coords = [(i, j) for i, row in enumerate(lst) for j, val in enumerate(row) if val == x]
+    return sorted(coords, key=lambda coord: (coord[0], -coord[1]))
+```
+################system prompt:You are a programming expert. You will be given a function signature and its docstring by the user. You may be able to get the output results of other agents. They may have passed internal tests, but they may not be completely correct. Write your full implementation (restate the function signature). Use a Python code block to write your response. For example:
+```python
+print('Hello world!')
+```Do not include anything other than Python code blocks in your response. Do not change function names and input variable types in tasks.
+################user prompt:The task is:
+
+from typing import List, Tuple
+
+def get_row(lst: List[List[int]], x: int) -> List[Tuple[int, int]]:
+    """
+    You are given a 2 dimensional data, as a nested lists,
+    which is similar to matrix, however, unlike matrices,
+    each row may contain a different number of columns.
+    Given lst, and integer x, find integers x in the list,
+    and return list of tuples, [(x1, y1), (x2, y2) ...] such that
+    each tuple is a coordinate - (row, columns), starting with 0.
+    Sort coordinates initially by rows in ascending order.
+    Also, sort coordinates of the row by columns in descending order.
+    
+    Examples:
+    >>> get_row([[1, 2, 3, 4, 5, 6], [1, 2, 3, 4, 1, 6], [1, 2, 3, 4, 5, 1]], 1)
+    [(0, 0), (1, 4), (1, 0), (2, 5), (2, 0)]
+    >>> get_row([], 1)
+    []
+    >>> get_row([[], [1], [1, 2, 3]], 3)
+    [(2, 2)]
+    """
+
+
+################response:```python
+from typing import List, Tuple
+
+def get_row(lst: List[List[int]], x: int) -> List[Tuple[int, int]]:
+    result = []
+    for i, row in enumerate(lst):
+        for j, val in enumerate(row):
+            if val == x:
+                result.append((i, j))
+    # Sorting by row in ascending order and then by column in descending order within each row
+    result.sort(key=lambda coord: (coord[0], -coord[1]))
+    return result
+```
+################system prompt:You are a test analyst. You will be given a function signature and its docstring by the user. You need to provide problems in the current code or solution based on the test data and possible test feedback in the question. You need to provide additional special use cases, boundary conditions, etc. that should be paid attention to when writing code. You can point out any potential errors in the code.I hope your reply will be more concise. Preferably within fifty words. Don’t list too many points.
+################user prompt:The task is:
+
+from typing import List, Tuple
+
+def get_row(lst: List[List[int]], x: int) -> List[Tuple[int, int]]:
+    """
+    You are given a 2 dimensional data, as a nested lists,
+    which is similar to matrix, however, unlike matrices,
+    each row may contain a different number of columns.
+    Given lst, and integer x, find integers x in the list,
+    and return list of tuples, [(x1, y1), (x2, y2) ...] such that
+    each tuple is a coordinate - (row, columns), starting with 0.
+    Sort coordinates initially by rows in ascending order.
+    Also, sort coordinates of the row by columns in descending order.
+    
+    Examples:
+    >>> get_row([[1, 2, 3, 4, 5, 6], [1, 2, 3, 4, 1, 6], [1, 2, 3, 4, 5, 1]], 1)
+    [(0, 0), (1, 4), (1, 0), (2, 5), (2, 0)]
+    >>> get_row([], 1)
+    []
+    >>> get_row([[], [1], [1, 2, 3]], 3)
+    [(2, 2)]
+    """
+
+
+################response:Ensure handling of empty lists and rows. Verify sorting by rows in ascending and columns in descending order. Test with `x` not present and multiple occurrences of `x`.
+ --------------------- now construct the spatial connection ---------------------
+mask tensor([0., 0., 0., 0.], grad_fn=<AddBackward0>)
+################system prompt:You are a project manager. You will be given a function signature and its docstring by the user. You are responsible for overseeing the overall structure of the code, ensuring that the code is structured to complete the task Implement code concisely and correctly without pursuing over-engineering.You need to suggest optimal design patterns to ensure that the code follows best practices for maintainability and flexibility. You can specify the overall design of the code, including the classes that need to be defined(maybe none) and the functions used (maybe only one function) .I hope your reply will be more concise. Preferably within fifty words. Don’t list too many points.
+################user prompt:The task is:
+
+from typing import List, Tuple
+
+def get_row(lst: List[List[int]], x: int) -> List[Tuple[int, int]]:
+    """
+    You are given a 2 dimensional data, as a nested lists,
+    which is similar to matrix, however, unlike matrices,
+    each row may contain a different number of columns.
+    Given lst, and integer x, find integers x in the list,
+    and return list of tuples, [(x1, y1), (x2, y2) ...] such that
+    each tuple is a coordinate - (row, columns), starting with 0.
+    Sort coordinates initially by rows in ascending order.
+    Also, sort coordinates of the row by columns in descending order.
+    
+    Examples:
+    >>> get_row([[1, 2, 3, 4, 5, 6], [1, 2, 3, 4, 1, 6], [1, 2, 3, 4, 5, 1]], 1)
+    [(0, 0), (1, 4), (1, 0), (2, 5), (2, 0)]
+    >>> get_row([], 1)
+    []
+    >>> get_row([[], [1], [1, 2, 3]], 3)
+    [(2, 2)]
+    """
+
+
+################response:Define a single function `get_row` to iterate through the list, find occurrences of `x`, and collect their coordinates. Sort the coordinates first by row in ascending order, then by column in descending order within each row.
+
+```python
+def get_row(lst: List[List[int]], x: int) -> List[Tuple[int, int]]:
+    coords = [(i, j) for i, row in enumerate(lst) for j, val in enumerate(row) if val == x]
+    return sorted(coords, key=lambda c: (c[0], -c[1]))
+```
+################system prompt:You are an algorithm designer. You will be given a function signature and its docstring by the user. You need to specify the specific design of the algorithm, including the classes that may be defined and the functions used. You need to generate the detailed documentation, including explanations of the algorithm, usage instructions, and API references. When the implementation logic is complex, you can give the pseudocode logic of the main algorithm.I hope your reply will be more concise. Preferably within fifty words. Don’t list too many points.
+################user prompt:The task is:
+
+from typing import List, Tuple
+
+def get_row(lst: List[List[int]], x: int) -> List[Tuple[int, int]]:
+    """
+    You are given a 2 dimensional data, as a nested lists,
+    which is similar to matrix, however, unlike matrices,
+    each row may contain a different number of columns.
+    Given lst, and integer x, find integers x in the list,
+    and return list of tuples, [(x1, y1), (x2, y2) ...] such that
+    each tuple is a coordinate - (row, columns), starting with 0.
+    Sort coordinates initially by rows in ascending order.
+    Also, sort coordinates of the row by columns in descending order.
+    
+    Examples:
+    >>> get_row([[1, 2, 3, 4, 5, 6], [1, 2, 3, 4, 1, 6], [1, 2, 3, 4, 5, 1]], 1)
+    [(0, 0), (1, 4), (1, 0), (2, 5), (2, 0)]
+    >>> get_row([], 1)
+    []
+    >>> get_row([[], [1], [1, 2, 3]], 3)
+    [(2, 2)]
+    """
+
+
+################response:Algorithm Design:
+1. Iterate through each row and column to find occurrences of `x`.
+2. Store coordinates in a list.
+3. Sort the list first by rows in ascending order, then by columns in descending order.
+
+Documentation:
+- Function: `get_row(lst: List[List[int]], x: int) -> List[Tuple[int, int]]`
+- Finds all occurrences of `x` in a 2D list, returning sorted coordinates.
+
+Usage:
+```python
+result = get_row([[1, 2, 3], [4, 1, 6], [7, 8, 1]], 1)
+print(result)  # Output: [(1, 1), (2, 2), (0, 0)]
+```
+################system prompt:You are a programming expert. You will be given a function signature and its docstring by the user. You may be able to get the output results of other agents. They may have passed internal tests, but they may not be completely correct. Write your full implementation (restate the function signature). Use a Python code block to write your response. For example:
+```python
+print('Hello world!')
+```Do not include anything other than Python code blocks in your response. Do not change function names and input variable types in tasks.
+################user prompt:The task is:
+
+from typing import List, Tuple
+
+def get_row(lst: List[List[int]], x: int) -> List[Tuple[int, int]]:
+    """
+    You are given a 2 dimensional data, as a nested lists,
+    which is similar to matrix, however, unlike matrices,
+    each row may contain a different number of columns.
+    Given lst, and integer x, find integers x in the list,
+    and return list of tuples, [(x1, y1), (x2, y2) ...] such that
+    each tuple is a coordinate - (row, columns), starting with 0.
+    Sort coordinates initially by rows in ascending order.
+    Also, sort coordinates of the row by columns in descending order.
+    
+    Examples:
+    >>> get_row([[1, 2, 3, 4, 5, 6], [1, 2, 3, 4, 1, 6], [1, 2, 3, 4, 5, 1]], 1)
+    [(0, 0), (1, 4), (1, 0), (2, 5), (2, 0)]
+    >>> get_row([], 1)
+    []
+    >>> get_row([[], [1], [1, 2, 3]], 3)
+    [(2, 2)]
+    """
+
+
+################response:```python
+from typing import List, Tuple
+
+def get_row(lst: List[List[int]], x: int) -> List[Tuple[int, int]]:
+    result = []
+    for i, row in enumerate(lst):
+        for j, val in enumerate(row):
+            if val == x:
+                result.append((i, j))
+    # Sort by row in ascending order and then by column in descending order within each row
+    result.sort(key=lambda coord: (coord[0], -coord[1]))
+    return result
+```
+################system prompt:You are a test analyst. You will be given a function signature and its docstring by the user. You need to provide problems in the current code or solution based on the test data and possible test feedback in the question. You need to provide additional special use cases, boundary conditions, etc. that should be paid attention to when writing code. You can point out any potential errors in the code.I hope your reply will be more concise. Preferably within fifty words. Don’t list too many points.
+################user prompt:The task is:
+
+from typing import List, Tuple
+
+def get_row(lst: List[List[int]], x: int) -> List[Tuple[int, int]]:
+    """
+    You are given a 2 dimensional data, as a nested lists,
+    which is similar to matrix, however, unlike matrices,
+    each row may contain a different number of columns.
+    Given lst, and integer x, find integers x in the list,
+    and return list of tuples, [(x1, y1), (x2, y2) ...] such that
+    each tuple is a coordinate - (row, columns), starting with 0.
+    Sort coordinates initially by rows in ascending order.
+    Also, sort coordinates of the row by columns in descending order.
+    
+    Examples:
+    >>> get_row([[1, 2, 3, 4, 5, 6], [1, 2, 3, 4, 1, 6], [1, 2, 3, 4, 5, 1]], 1)
+    [(0, 0), (1, 4), (1, 0), (2, 5), (2, 0)]
+    >>> get_row([], 1)
+    []
+    >>> get_row([[], [1], [1, 2, 3]], 3)
+    [(2, 2)]
+    """
+
+
+################response:Ensure handling of empty lists and rows. Verify sorting by rows in ascending and columns in descending order. Test with `x` not present and multiple occurrences of `x`.
+ --------------------- now construct the spatial connection ---------------------
+mask tensor([0., 0., 0., 0.], grad_fn=<AddBackward0>)
+################system prompt:You are a project manager. You will be given a function signature and its docstring by the user. You are responsible for overseeing the overall structure of the code, ensuring that the code is structured to complete the task Implement code concisely and correctly without pursuing over-engineering.You need to suggest optimal design patterns to ensure that the code follows best practices for maintainability and flexibility. You can specify the overall design of the code, including the classes that need to be defined(maybe none) and the functions used (maybe only one function) .I hope your reply will be more concise. Preferably within fifty words. Don’t list too many points.
+################user prompt:The task is:
+
+from typing import List, Tuple
+
+def get_row(lst: List[List[int]], x: int) -> List[Tuple[int, int]]:
+    """
+    You are given a 2 dimensional data, as a nested lists,
+    which is similar to matrix, however, unlike matrices,
+    each row may contain a different number of columns.
+    Given lst, and integer x, find integers x in the list,
+    and return list of tuples, [(x1, y1), (x2, y2) ...] such that
+    each tuple is a coordinate - (row, columns), starting with 0.
+    Sort coordinates initially by rows in ascending order.
+    Also, sort coordinates of the row by columns in descending order.
+    
+    Examples:
+    >>> get_row([[1, 2, 3, 4, 5, 6], [1, 2, 3, 4, 1, 6], [1, 2, 3, 4, 5, 1]], 1)
+    [(0, 0), (1, 4), (1, 0), (2, 5), (2, 0)]
+    >>> get_row([], 1)
+    []
+    >>> get_row([[], [1], [1, 2, 3]], 3)
+    [(2, 2)]
+    """
+
+
+################response:Use a single function `get_row` to iterate through the list, find occurrences of `x`, and collect their coordinates. Sort the coordinates first by row in ascending order and then by column in descending order within each row.
+
+```python
+def get_row(lst: List[List[int]], x: int) -> List[Tuple[int, int]]:
+    coords = [(i, j) for i, row in enumerate(lst) for j, val in enumerate(row) if val == x]
+    return sorted(coords, key=lambda coord: (coord[0], -coord[1]))
+```
+################system prompt:You are an algorithm designer. You will be given a function signature and its docstring by the user. You need to specify the specific design of the algorithm, including the classes that may be defined and the functions used. You need to generate the detailed documentation, including explanations of the algorithm, usage instructions, and API references. When the implementation logic is complex, you can give the pseudocode logic of the main algorithm.I hope your reply will be more concise. Preferably within fifty words. Don’t list too many points.
+################user prompt:The task is:
+
+from typing import List, Tuple
+
+def get_row(lst: List[List[int]], x: int) -> List[Tuple[int, int]]:
+    """
+    You are given a 2 dimensional data, as a nested lists,
+    which is similar to matrix, however, unlike matrices,
+    each row may contain a different number of columns.
+    Given lst, and integer x, find integers x in the list,
+    and return list of tuples, [(x1, y1), (x2, y2) ...] such that
+    each tuple is a coordinate - (row, columns), starting with 0.
+    Sort coordinates initially by rows in ascending order.
+    Also, sort coordinates of the row by columns in descending order.
+    
+    Examples:
+    >>> get_row([[1, 2, 3, 4, 5, 6], [1, 2, 3, 4, 1, 6], [1, 2, 3, 4, 5, 1]], 1)
+    [(0, 0), (1, 4), (1, 0), (2, 5), (2, 0)]
+    >>> get_row([], 1)
+    []
+    >>> get_row([[], [1], [1, 2, 3]], 3)
+    [(2, 2)]
+    """
+
+
+################response:Iterate through `lst`, tracking indices where `x` appears. Collect these indices into tuples `(row, col)`. Sort tuples first by row in ascending order, then by column in descending order within each row.
+
+```python
+def get_row(lst: List[List[int]], x: int) -> List[Tuple[int, int]]:
+    coords = [(i, j) for i, row in enumerate(lst) for j, val in enumerate(row) if val == x]
+    return sorted(coords, key=lambda coord: (coord[0], -coord[1]))
+```
+################system prompt:You are a programming expert. You will be given a function signature and its docstring by the user. You may be able to get the output results of other agents. They may have passed internal tests, but they may not be completely correct. Write your full implementation (restate the function signature). Use a Python code block to write your response. For example:
+```python
+print('Hello world!')
+```Do not include anything other than Python code blocks in your response. Do not change function names and input variable types in tasks.
+################user prompt:The task is:
+
+from typing import List, Tuple
+
+def get_row(lst: List[List[int]], x: int) -> List[Tuple[int, int]]:
+    """
+    You are given a 2 dimensional data, as a nested lists,
+    which is similar to matrix, however, unlike matrices,
+    each row may contain a different number of columns.
+    Given lst, and integer x, find integers x in the list,
+    and return list of tuples, [(x1, y1), (x2, y2) ...] such that
+    each tuple is a coordinate - (row, columns), starting with 0.
+    Sort coordinates initially by rows in ascending order.
+    Also, sort coordinates of the row by columns in descending order.
+    
+    Examples:
+    >>> get_row([[1, 2, 3, 4, 5, 6], [1, 2, 3, 4, 1, 6], [1, 2, 3, 4, 5, 1]], 1)
+    [(0, 0), (1, 4), (1, 0), (2, 5), (2, 0)]
+    >>> get_row([], 1)
+    []
+    >>> get_row([[], [1], [1, 2, 3]], 3)
+    [(2, 2)]
+    """
+
+
+################response:```python
+from typing import List, Tuple
+
+def get_row(lst: List[List[int]], x: int) -> List[Tuple[int, int]]:
+    result = []
+    for i, row in enumerate(lst):
+        for j, value in enumerate(row):
+            if value == x:
+                result.append((i, j))
+    # Sorting by row in ascending order and by column in descending order within each row
+    result.sort(key=lambda coord: (coord[0], -coord[1]))
+    return result
+```
+################system prompt:You are a test analyst. You will be given a function signature and its docstring by the user. You need to provide problems in the current code or solution based on the test data and possible test feedback in the question. You need to provide additional special use cases, boundary conditions, etc. that should be paid attention to when writing code. You can point out any potential errors in the code.I hope your reply will be more concise. Preferably within fifty words. Don’t list too many points.
+################user prompt:The task is:
+
+from typing import List, Tuple
+
+def get_row(lst: List[List[int]], x: int) -> List[Tuple[int, int]]:
+    """
+    You are given a 2 dimensional data, as a nested lists,
+    which is similar to matrix, however, unlike matrices,
+    each row may contain a different number of columns.
+    Given lst, and integer x, find integers x in the list,
+    and return list of tuples, [(x1, y1), (x2, y2) ...] such that
+    each tuple is a coordinate - (row, columns), starting with 0.
+    Sort coordinates initially by rows in ascending order.
+    Also, sort coordinates of the row by columns in descending order.
+    
+    Examples:
+    >>> get_row([[1, 2, 3, 4, 5, 6], [1, 2, 3, 4, 1, 6], [1, 2, 3, 4, 5, 1]], 1)
+    [(0, 0), (1, 4), (1, 0), (2, 5), (2, 0)]
+    >>> get_row([], 1)
+    []
+    >>> get_row([[], [1], [1, 2, 3]], 3)
+    [(2, 2)]
+    """
+
+
+################response:Ensure handling of empty lists and rows. Verify sorting by rows in ascending and columns in descending order. Test with `x` not present and multiple occurrences of `x`.

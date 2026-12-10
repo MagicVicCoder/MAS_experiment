@@ -1,0 +1,338 @@
+from typing import List
+
+def monotonic(l: List[int]) -> bool:
+    """Return True is list elements are monotonically increasing or decreasing.
+    >>> monotonic([1, 2, 4, 20])
+    True
+    >>> monotonic([1, 20, 4, 10])
+    False
+    >>> monotonic([4, 1, 0, -10])
+    True
+    """
+
+new_features tensor([[-0.0697,  0.0875, -0.0129,  ...,  0.0594,  0.0468, -0.0323],
+        [-0.0477,  0.0825, -0.1062,  ...,  0.0594,  0.0468, -0.0323],
+        [-0.0229,  0.0462, -0.0576,  ...,  0.0594,  0.0468, -0.0323],
+        [-0.0261,  0.0936, -0.0785,  ...,  0.0594,  0.0468, -0.0323]])
+role_adj_matrix tensor([[0, 1, 1, 1, 2, 3],
+        [1, 0, 2, 3, 3, 2]])
+prob tensor([0.4822, 0.4822, 0.4814, 0.4814], grad_fn=<SigmoidBackward0>)
+mask tensor([0., 0., 0., 0.], grad_fn=<AddBackward0>)
+logit 1 tensor([[-5.9832, -5.9167, -5.9467,  ..., -5.9618, -5.9401, -5.9478],
+        [-5.9832, -5.9167, -5.9467,  ..., -5.9618, -5.9401, -5.9478],
+        [-5.9907, -5.9126, -5.9466,  ..., -5.9630, -5.9386, -5.9473],
+        [-5.9907, -5.9126, -5.9466,  ..., -5.9630, -5.9386, -5.9473]],
+       grad_fn=<LogSoftmaxBackward0>)
+logit 2 tensor([[-0.3879, -1.5981,  0.2580, -1.6015,  2.4321, -0.6243,  0.9505,  0.6841,
+          1.8537, -1.5562,  0.4497,  1.8580,  0.2049, -2.5078,  1.7765,  1.5948],
+        [-0.3879, -1.5981,  0.2580, -1.6015,  2.4321, -0.6243,  0.9505,  0.6841,
+          1.8537, -1.5562,  0.4497,  1.8580,  0.2049, -2.5078,  1.7765,  1.5948],
+        [-0.3849, -1.5973,  0.2590, -1.6000,  2.4339, -0.6229,  0.9493,  0.6845,
+          1.8541, -1.5560,  0.4499,  1.8581,  0.2054, -2.5075,  1.7746,  1.5951],
+        [-0.3849, -1.5973,  0.2590, -1.6000,  2.4339, -0.6229,  0.9493,  0.6845,
+          1.8541, -1.5560,  0.4499,  1.8581,  0.2054, -2.5075,  1.7746,  1.5951]],
+       grad_fn=<AddmmBackward0>)
+logit 3 tensor([[34.5550, 34.5550, 34.5498, 34.5498],
+        [34.5550, 34.5550, 34.5498, 34.5498],
+        [34.5498, 34.5498, 34.5445, 34.5445],
+        [34.5498, 34.5498, 34.5445, 34.5445]], grad_fn=<MmBackward0>)
+###########logits:tensor([ 1.0000,  1.0000, -0.0026, -0.0026,  1.0000,  1.0000, -0.0026, -0.0026,
+        -0.0026, -0.0026, -1.0000, -1.0000, -0.0026, -0.0026, -1.0000, -1.0000],
+       grad_fn=<SubBackward0>)
+ --------------------- now construct the spatial connection ---------------------
+mask tensor([0., 0., 0., 0.], grad_fn=<AddBackward0>)
+################system prompt:You are a project manager. You will be given a function signature and its docstring by the user. You are responsible for overseeing the overall structure of the code, ensuring that the code is structured to complete the task Implement code concisely and correctly without pursuing over-engineering.You need to suggest optimal design patterns to ensure that the code follows best practices for maintainability and flexibility. You can specify the overall design of the code, including the classes that need to be defined(maybe none) and the functions used (maybe only one function) .I hope your reply will be more concise. Preferably within fifty words. Don’t list too many points.
+################user prompt:The task is:
+
+from typing import List
+
+def monotonic(l: List[int]) -> bool:
+    """Return True is list elements are monotonically increasing or decreasing.
+    >>> monotonic([1, 2, 4, 20])
+    True
+    >>> monotonic([1, 20, 4, 10])
+    False
+    >>> monotonic([4, 1, 0, -10])
+    True
+    """
+
+
+################response:Use a single function `monotonic` with no additional classes. Check if the list is sorted in ascending or descending order using comparisons.
+
+```python
+def monotonic(l: List[int]) -> bool:
+    return all(x <= y for x, y in zip(l, l[1:])) or all(x >= y for x, y in zip(l, l[1:]))
+```
+################system prompt:You are an algorithm designer. You will be given a function signature and its docstring by the user. You need to specify the specific design of the algorithm, including the classes that may be defined and the functions used. You need to generate the detailed documentation, including explanations of the algorithm, usage instructions, and API references. When the implementation logic is complex, you can give the pseudocode logic of the main algorithm.I hope your reply will be more concise. Preferably within fifty words. Don’t list too many points.
+################user prompt:The task is:
+
+from typing import List
+
+def monotonic(l: List[int]) -> bool:
+    """Return True is list elements are monotonically increasing or decreasing.
+    >>> monotonic([1, 2, 4, 20])
+    True
+    >>> monotonic([1, 20, 4, 10])
+    False
+    >>> monotonic([4, 1, 0, -10])
+    True
+    """
+
+
+################response:Check if list is monotonic by verifying if it's entirely non-increasing or non-decreasing.
+
+```python
+def monotonic(l: List[int]) -> bool:
+    return all(x <= y for x, y in zip(l, l[1:])) or all(x >= y for x, y in zip(l, l[1:]))
+```
+
+Usage:
+```python
+monotonic([1, 2, 4, 20])  # True
+monotonic([1, 20, 4, 10])  # False
+monotonic([4, 1, 0, -10])  # True
+```
+################system prompt:You are a programming expert. You will be given a function signature and its docstring by the user. You may be able to get the output results of other agents. They may have passed internal tests, but they may not be completely correct. Write your full implementation (restate the function signature). Use a Python code block to write your response. For example:
+```python
+print('Hello world!')
+```Do not include anything other than Python code blocks in your response. Do not change function names and input variable types in tasks.
+################user prompt:The task is:
+
+from typing import List
+
+def monotonic(l: List[int]) -> bool:
+    """Return True is list elements are monotonically increasing or decreasing.
+    >>> monotonic([1, 2, 4, 20])
+    True
+    >>> monotonic([1, 20, 4, 10])
+    False
+    >>> monotonic([4, 1, 0, -10])
+    True
+    """
+
+
+################response:```python
+from typing import *
+from typing import List
+
+def monotonic(l: List[int]) -> bool:
+    increasing = all(x <= y for x, y in zip(l, l[1:]))
+    decreasing = all(x >= y for x, y in zip(l, l[1:]))
+    return increasing or decreasing
+```
+################system prompt:You are a test analyst. You will be given a function signature and its docstring by the user. You need to provide problems in the current code or solution based on the test data and possible test feedback in the question. You need to provide additional special use cases, boundary conditions, etc. that should be paid attention to when writing code. You can point out any potential errors in the code.I hope your reply will be more concise. Preferably within fifty words. Don’t list too many points.
+################user prompt:The task is:
+
+from typing import List
+
+def monotonic(l: List[int]) -> bool:
+    """Return True is list elements are monotonically increasing or decreasing.
+    >>> monotonic([1, 2, 4, 20])
+    True
+    >>> monotonic([1, 20, 4, 10])
+    False
+    >>> monotonic([4, 1, 0, -10])
+    True
+    """
+
+
+################response:Ensure handling empty lists and lists with single elements. Check for strictly increasing/decreasing if required. Test with flat lists (e.g., `[1, 1, 1, 1]`).
+ --------------------- now construct the spatial connection ---------------------
+mask tensor([0., 0., 0., 0.], grad_fn=<AddBackward0>)
+################system prompt:You are a project manager. You will be given a function signature and its docstring by the user. You are responsible for overseeing the overall structure of the code, ensuring that the code is structured to complete the task Implement code concisely and correctly without pursuing over-engineering.You need to suggest optimal design patterns to ensure that the code follows best practices for maintainability and flexibility. You can specify the overall design of the code, including the classes that need to be defined(maybe none) and the functions used (maybe only one function) .I hope your reply will be more concise. Preferably within fifty words. Don’t list too many points.
+################user prompt:The task is:
+
+from typing import List
+
+def monotonic(l: List[int]) -> bool:
+    """Return True is list elements are monotonically increasing or decreasing.
+    >>> monotonic([1, 2, 4, 20])
+    True
+    >>> monotonic([1, 20, 4, 10])
+    False
+    >>> monotonic([4, 1, 0, -10])
+    True
+    """
+
+
+################response:Use a single function `monotonic` with no additional classes. Check if the list is sorted in ascending or descending order using comparisons.
+
+```python
+def monotonic(l: List[int]) -> bool:
+    return l == sorted(l) or l == sorted(l, reverse=True)
+```
+################system prompt:You are an algorithm designer. You will be given a function signature and its docstring by the user. You need to specify the specific design of the algorithm, including the classes that may be defined and the functions used. You need to generate the detailed documentation, including explanations of the algorithm, usage instructions, and API references. When the implementation logic is complex, you can give the pseudocode logic of the main algorithm.I hope your reply will be more concise. Preferably within fifty words. Don’t list too many points.
+################user prompt:The task is:
+
+from typing import List
+
+def monotonic(l: List[int]) -> bool:
+    """Return True is list elements are monotonically increasing or decreasing.
+    >>> monotonic([1, 2, 4, 20])
+    True
+    >>> monotonic([1, 20, 4, 10])
+    False
+    >>> monotonic([4, 1, 0, -10])
+    True
+    """
+
+
+################response:Check if list is monotonic by verifying if it's entirely non-increasing or non-decreasing.
+
+```python
+def monotonic(l: List[int]) -> bool:
+    return all(x <= y for x, y in zip(l, l[1:])) or all(x >= y for x, y in zip(l, l[1:]))
+```
+################system prompt:You are a programming expert. You will be given a function signature and its docstring by the user. You may be able to get the output results of other agents. They may have passed internal tests, but they may not be completely correct. Write your full implementation (restate the function signature). Use a Python code block to write your response. For example:
+```python
+print('Hello world!')
+```Do not include anything other than Python code blocks in your response. Do not change function names and input variable types in tasks.
+################user prompt:The task is:
+
+from typing import List
+
+def monotonic(l: List[int]) -> bool:
+    """Return True is list elements are monotonically increasing or decreasing.
+    >>> monotonic([1, 2, 4, 20])
+    True
+    >>> monotonic([1, 20, 4, 10])
+    False
+    >>> monotonic([4, 1, 0, -10])
+    True
+    """
+
+
+################response:```python
+from typing import *
+from typing import List
+
+def monotonic(l: List[int]) -> bool:
+    if len(l) < 2:
+        return True
+    increasing = l[1] >= l[0]
+    for i in range(2, len(l)):
+        if increasing and l[i] < l[i-1]:
+            return False
+        elif not increasing and l[i] > l[i-1]:
+            return False
+        increasing = l[i] == l[i-1] and increasing or l[i] > l[i-1]
+    return True
+```
+################system prompt:You are a test analyst. You will be given a function signature and its docstring by the user. You need to provide problems in the current code or solution based on the test data and possible test feedback in the question. You need to provide additional special use cases, boundary conditions, etc. that should be paid attention to when writing code. You can point out any potential errors in the code.I hope your reply will be more concise. Preferably within fifty words. Don’t list too many points.
+################user prompt:The task is:
+
+from typing import List
+
+def monotonic(l: List[int]) -> bool:
+    """Return True is list elements are monotonically increasing or decreasing.
+    >>> monotonic([1, 2, 4, 20])
+    True
+    >>> monotonic([1, 20, 4, 10])
+    False
+    >>> monotonic([4, 1, 0, -10])
+    True
+    """
+
+
+################response:Ensure handling of equal consecutive elements (e.g., `[1, 1, 2]`). Check edge cases like single-element lists and empty lists. Verify consistent increasing/decreasing order.
+ --------------------- now construct the spatial connection ---------------------
+mask tensor([0., 0., 0., 0.], grad_fn=<AddBackward0>)
+################system prompt:You are a project manager. You will be given a function signature and its docstring by the user. You are responsible for overseeing the overall structure of the code, ensuring that the code is structured to complete the task Implement code concisely and correctly without pursuing over-engineering.You need to suggest optimal design patterns to ensure that the code follows best practices for maintainability and flexibility. You can specify the overall design of the code, including the classes that need to be defined(maybe none) and the functions used (maybe only one function) .I hope your reply will be more concise. Preferably within fifty words. Don’t list too many points.
+################user prompt:The task is:
+
+from typing import List
+
+def monotonic(l: List[int]) -> bool:
+    """Return True is list elements are monotonically increasing or decreasing.
+    >>> monotonic([1, 2, 4, 20])
+    True
+    >>> monotonic([1, 20, 4, 10])
+    False
+    >>> monotonic([4, 1, 0, -10])
+    True
+    """
+
+
+################response:Use a single function `monotonic` with no additional classes. Utilize itertools.groupby to check if the list is either entirely non-increasing or non-decreasing.
+
+```python
+from itertools import groupby
+
+def monotonic(l: List[int]) -> bool:
+    inc = dec = True
+    for i in range(1, len(l)):
+        inc &= l[i] >= l[i-1]
+        dec &= l[i] <= l[i-1]
+    return inc or dec
+```
+################system prompt:You are an algorithm designer. You will be given a function signature and its docstring by the user. You need to specify the specific design of the algorithm, including the classes that may be defined and the functions used. You need to generate the detailed documentation, including explanations of the algorithm, usage instructions, and API references. When the implementation logic is complex, you can give the pseudocode logic of the main algorithm.I hope your reply will be more concise. Preferably within fifty words. Don’t list too many points.
+################user prompt:The task is:
+
+from typing import List
+
+def monotonic(l: List[int]) -> bool:
+    """Return True is list elements are monotonically increasing or decreasing.
+    >>> monotonic([1, 2, 4, 20])
+    True
+    >>> monotonic([1, 20, 4, 10])
+    False
+    >>> monotonic([4, 1, 0, -10])
+    True
+    """
+
+
+################response:Check if list is monotonically increasing or decreasing by comparing adjacent elements. Return `True` if all comparisons match (either all non-decreasing or all non-increasing).
+
+```python
+def monotonic(l: List[int]) -> bool:
+    inc = dec = True
+    for i in range(1, len(l)):
+        if l[i] > l[i-1]: dec = False
+        if l[i] < l[i-1]: inc = False
+    return inc or dec
+```
+################system prompt:You are a programming expert. You will be given a function signature and its docstring by the user. You may be able to get the output results of other agents. They may have passed internal tests, but they may not be completely correct. Write your full implementation (restate the function signature). Use a Python code block to write your response. For example:
+```python
+print('Hello world!')
+```Do not include anything other than Python code blocks in your response. Do not change function names and input variable types in tasks.
+################user prompt:The task is:
+
+from typing import List
+
+def monotonic(l: List[int]) -> bool:
+    """Return True is list elements are monotonically increasing or decreasing.
+    >>> monotonic([1, 2, 4, 20])
+    True
+    >>> monotonic([1, 20, 4, 10])
+    False
+    >>> monotonic([4, 1, 0, -10])
+    True
+    """
+
+
+################response:```python
+from typing import *
+from typing import List
+
+def monotonic(l: List[int]) -> bool:
+    increasing = all(x <= y for x, y in zip(l, l[1:]))
+    decreasing = all(x >= y for x, y in zip(l, l[1:]))
+    return increasing or decreasing
+```
+################system prompt:You are a test analyst. You will be given a function signature and its docstring by the user. You need to provide problems in the current code or solution based on the test data and possible test feedback in the question. You need to provide additional special use cases, boundary conditions, etc. that should be paid attention to when writing code. You can point out any potential errors in the code.I hope your reply will be more concise. Preferably within fifty words. Don’t list too many points.
+################user prompt:The task is:
+
+from typing import List
+
+def monotonic(l: List[int]) -> bool:
+    """Return True is list elements are monotonically increasing or decreasing.
+    >>> monotonic([1, 2, 4, 20])
+    True
+    >>> monotonic([1, 20, 4, 10])
+    False
+    >>> monotonic([4, 1, 0, -10])
+    True
+    """
+
+
+################response:Ensure handling edge cases like empty lists and lists with single elements. Check for strictly increasing/decreasing or non-decreasing/non-increasing based on requirements. Test with flat lists (e.g., `[1, 1, 1]`).

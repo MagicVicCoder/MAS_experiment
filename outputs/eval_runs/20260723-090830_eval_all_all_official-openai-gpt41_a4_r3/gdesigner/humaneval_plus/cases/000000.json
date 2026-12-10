@@ -1,0 +1,43 @@
+{
+  "status": "unscored",
+  "repo": "gdesigner",
+  "dataset": "humaneval_plus",
+  "index": 0,
+  "target": "def check(candidate):\n    assert candidate(['**', '*', '+'], [2, 3, 4, 5]) == 37\n    assert candidate(['+', '*', '-'], [2, 3, 4, 5]) == 9\n    assert candidate(['//', '*'], [7, 3, 4]) == 8\n\ndef test_check():\n    check(do_algebra)\n\ntest_check()\n",
+  "prediction": null,
+  "correct": null,
+  "raw_answer": [
+    "```python\nfrom typing import List\nimport operator\n\ndef do_algebra(operator: List[str], operand: List[int]) -> int:\n    \"\"\"\n    Given two lists operator, and operand. The first list has basic algebra operations, and \n    the second list is a list of integers. Use the two given lists to build the algebric \n    expression and return the evaluation of this expression.\n\n    The basic algebra operations:\n    Addition ( + ) \n    Subtraction ( - ) \n    Multiplication ( * ) \n    Floor division ( // ) \n    Exponentiation ( ** ) \n\n    Example:\n    operator['+', '*', '-']\n    array = [2, 3, 4, 5]\n    result = 2 + 3 * 4 - 5\n    => result = 9\n\n    Note:\n        The length of operator list is equal to the length of operand list minus one.\n        Operand is a list of of non-negative integers.\n        Operator list has at least one operator, and operand list has at least two operands.\n    \"\"\"\n    op_map = {\n        '+': operator.add,\n        '-': operator.sub,\n        '*': operator.mul,\n        '//': operator.floordiv,\n        '**': operator.pow\n    }\n    result = operand[0]\n    for i, op in enumerate(operator):\n        if op not in op_map:\n            raise ValueError(f\"Unknown operator: {op}\")\n        if op == '//' and operand[i+1] == 0:\n            raise ZeroDivisionError(\"Division by zero encountered in operands.\")\n        result = op_map[op](result, operand[i+1])\n    return result\n```"
+  ],
+  "metrics": {
+    "run_id": "20260723-090830_eval_all_all_official-openai-gpt41_a4_r3_gdesigner_humaneval_plus",
+    "run_type": "eval",
+    "repo": "gdesigner",
+    "dataset": "humaneval_plus",
+    "index": 0,
+    "status": "unscored",
+    "error_type": null,
+    "error_message": null,
+    "task_score": null,
+    "input_tokens": 10016,
+    "cached_input_tokens": 0,
+    "cache_write_input_tokens": null,
+    "output_tokens": 2146,
+    "reasoning_tokens": 0,
+    "total_tokens": 12162,
+    "comm_tokens": null,
+    "response_models": "gpt-4.1-2025-04-14",
+    "api_input_cost_usd": 0.020032,
+    "api_cached_input_cost_usd": 0.0,
+    "api_cache_write_cost_usd": 0.0,
+    "api_output_cost_usd": 0.017168,
+    "api_cost_usd": 0.0372,
+    "llm_calls": 13,
+    "failed_llm_calls": 0,
+    "http_attempts": 15,
+    "pricing_missing_calls": 0,
+    "p50_latency_ms": 2036.749,
+    "p95_latency_ms": 8258.424,
+    "elapsed_sec": 52.316
+  }
+}

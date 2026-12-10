@@ -1,0 +1,43 @@
+{
+  "status": "unscored",
+  "repo": "agp",
+  "dataset": "humaneval_plus",
+  "index": 0,
+  "target": "def check(candidate):\n    assert candidate(['**', '*', '+'], [2, 3, 4, 5]) == 37\n    assert candidate(['+', '*', '-'], [2, 3, 4, 5]) == 9\n    assert candidate(['//', '*'], [7, 3, 4]) == 8\n\ndef test_check():\n    check(do_algebra)\n\ntest_check()\n",
+  "prediction": null,
+  "correct": null,
+  "raw_answer": [
+    "```python\nfrom typing import List\n\ndef do_algebra(operator: List[str], operand: List[int]) -> int:\n    \"\"\"\n    Given two lists operator, and operand. The first list has basic algebra operations, and \n    the second list is a list of integers. Use the two given lists to build the algebric \n    expression and return the evaluation of this expression.\n\n    Operators are applied strictly left-to-right, ignoring mathematical precedence.\n    \"\"\"\n    if len(operator) != len(operand) - 1:\n        raise ValueError(\"Operator list must be exactly one less than operand list.\")\n    allowed_ops = {'+', '-', '*', '//', '**'}\n    result = operand[0]\n    for i, op in enumerate(operator):\n        if op not in allowed_ops:\n            raise ValueError(f\"Unknown operator: {op}\")\n        next_operand = operand[i + 1]\n        if op == '+':\n            result += next_operand\n        elif op == '-':\n            result -= next_operand\n        elif op == '*':\n            result *= next_operand\n        elif op == '//':\n            if next_operand == 0:\n                raise ZeroDivisionError(\"Division by zero encountered in '//' operator.\")\n            result //= next_operand\n        elif op == '**':\n            result **= next_operand\n    return result\n```"
+  ],
+  "metrics": {
+    "run_id": "20260723-090830_eval_all_all_official-openai-gpt41_a4_r3_agp_humaneval_plus",
+    "run_type": "eval",
+    "repo": "agp",
+    "dataset": "humaneval_plus",
+    "index": 0,
+    "status": "unscored",
+    "error_type": null,
+    "error_message": null,
+    "task_score": null,
+    "input_tokens": 5078,
+    "cached_input_tokens": 0,
+    "cache_write_input_tokens": null,
+    "output_tokens": 2039,
+    "reasoning_tokens": 0,
+    "total_tokens": 7117,
+    "comm_tokens": null,
+    "response_models": "gpt-4.1-2025-04-14",
+    "api_input_cost_usd": 0.010156,
+    "api_cached_input_cost_usd": 0.0,
+    "api_cache_write_cost_usd": 0.0,
+    "api_output_cost_usd": 0.016312,
+    "api_cost_usd": 0.026468,
+    "llm_calls": 13,
+    "failed_llm_calls": 0,
+    "http_attempts": 14,
+    "pricing_missing_calls": 0,
+    "p50_latency_ms": 1815.958,
+    "p95_latency_ms": 4608.377,
+    "elapsed_sec": 39.527
+  }
+}

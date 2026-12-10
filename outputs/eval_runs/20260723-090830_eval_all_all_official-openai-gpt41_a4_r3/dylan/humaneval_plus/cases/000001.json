@@ -1,0 +1,43 @@
+{
+  "status": "unscored",
+  "repo": "dylan",
+  "dataset": "humaneval_plus",
+  "index": 1,
+  "target": "def check(candidate):\n    assert candidate('[[]]') == True\n    assert candidate('[]]]]]]][[[[[]') == False\n    assert candidate('[][]') == False\n    assert candidate('[]') == False\n    assert candidate('[[[[]]]]') == True\n    assert candidate('[]]]]]]]]]]') == False\n    assert candidate('[][][[]]') == True\n    assert candidate('[[]') == False\n    assert candidate('[]]') == False\n    assert candidate('[[]][[') == True\n    assert candidate('[[][]]') == True\n    assert candidate('') == False\n    assert candidate('[[[[[[[[') == False\n    assert candidate(']]]]]]]]') == False\n\ndef test_check():\n    check(is_nested)\n\ntest_check()\n",
+  "prediction": null,
+  "correct": null,
+  "raw_answer": [
+    "Let's break down the problem carefully and critically analyze the other agents' approaches.\n\n---\n\n## Problem Restatement\n\nGiven a string of only `[` and `]`, return `True` **if and only if** there exists a valid bracket subsequence (not necessarily contiguous) that is nested (i.e., contains at least one pair of brackets inside another pair).\n\n- **Valid bracket subsequence**: Any sequence of characters (in order, possibly skipping some) that forms a valid bracket sequence (all brackets matched).\n- **Nested**: At least one pair of brackets is inside another, i.e., the maximum depth is at least 2.\n\n---\n\n## Key Observations\n\n### 1. What is the minimal nested valid bracket sequence?\n- The minimal nested sequence is `[[]]` (length 4).\n- So, if we can find a subsequence `[`, `[`, `]`, `]` (in order), such that the brackets match up to form `[[]]`, then the answer is `True`.\n\n### 2. Is it enough to just check for two pairs of brackets?\n- No. For example, `'[][]'` has two pairs, but no nesting.\n\n### 3. Is it enough to check for two `[` before two `]`?\n- No. The order and matching matter. For example, `'[]][[]'` has two pairs, but only the second pair is nested.\n\n### 4. Is it enough to check for a subsequence `[`, `[`, `]`, `]`?\n- Not quite. The brackets must be matched properly. For example, in `'[[]]'`, the whole string is `[[]]` (nested). In `'[][]'`, any four-bracket subsequence is either `'[][]'` or `'[]]['`, neither of which is nested.\n\n### 5. Is it enough to check for a valid subsequence with max depth at least 2?\n- Yes! If you can find a valid bracket subsequence (not necessarily contiguous) where the maximum depth is at least 2, then there is nesting.\n\n---\n\n## Correct Algorithm\n\nWe need to check if there exists a valid bracket subsequence (not necessarily contiguous) with maximum depth at least 2.\n\nBut how do we do this efficiently?\n\n### Key Insight\n\n- For a valid bracket sequence to be nested, there must be at least one position where, after opening a bracket, we open another before closing the first.\n- In terms of subsequence, this means: **"
+  ],
+  "metrics": {
+    "run_id": "20260723-090830_eval_all_all_official-openai-gpt41_a4_r3_dylan_humaneval_plus",
+    "run_type": "eval",
+    "repo": "dylan",
+    "dataset": "humaneval_plus",
+    "index": 1,
+    "status": "unscored",
+    "error_type": null,
+    "error_message": null,
+    "task_score": null,
+    "input_tokens": 15307,
+    "cached_input_tokens": 9600,
+    "cache_write_input_tokens": null,
+    "output_tokens": 5213,
+    "reasoning_tokens": 0,
+    "total_tokens": 20520,
+    "comm_tokens": null,
+    "response_models": "gpt-4.1-2025-04-14",
+    "api_input_cost_usd": 0.011414,
+    "api_cached_input_cost_usd": 0.0048,
+    "api_cache_write_cost_usd": 0.0,
+    "api_output_cost_usd": 0.041704,
+    "api_cost_usd": 0.057918,
+    "llm_calls": 11,
+    "failed_llm_calls": 0,
+    "http_attempts": 29,
+    "pricing_missing_calls": 0,
+    "p50_latency_ms": 9919.089,
+    "p95_latency_ms": 28924.423,
+    "elapsed_sec": 170.105
+  }
+}
