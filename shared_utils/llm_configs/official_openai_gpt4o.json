@@ -1,0 +1,91 @@
+{
+  "id": "official_openai_gpt4o",
+  "name": "official_openai_gpt4o",
+  "provider": "openai_compatible",
+  "description": "Official OpenAI GPT-4o configuration. Supply OPENAI_API_KEY through the environment or project .env file.",
+  "client": {
+    "type": "openai_compatible",
+    "base_url": "https://api.openai.com/v1",
+    "api_key": "",
+    "api_key_env": "OPENAI_API_KEY",
+    "api_key_header": "Authorization",
+    "api_key_prefix": "Bearer",
+    "require_api_key": true,
+    "timeout_seconds": 60,
+    "max_retries": 3,
+    "retry_backoff_seconds": 2,
+    "retry_max_backoff_seconds": 30,
+    "retry_jitter_seconds": 0.5,
+    "extra_headers": {},
+    "extra_body": {}
+  },
+  "endpoints": {
+    "models": "/models",
+    "chat_completions": "/chat/completions"
+  },
+  "model": {
+    "name": "gpt-4o",
+    "served_by": "openai",
+    "max_model_len": 128000,
+    "context_window": 128000,
+    "supports_chat_completions": true,
+    "supports_stream": true,
+    "supports_usage": true,
+    "notes": "GPT-4o alias requested for this experiment. Pricing is matched against the actual response model id."
+  },
+  "pricing": {
+    "currency": "USD",
+    "unit": "per_1m_text_tokens",
+    "source": "https://developers.openai.com/api/docs/models/gpt-4o",
+    "effective_date": "2026-07-22",
+    "models": {
+      "gpt-4o": {
+        "input_usd_per_1m_tokens": 2.5,
+        "cached_input_usd_per_1m_tokens": 1.25,
+        "output_usd_per_1m_tokens": 10.0
+      },
+      "gpt-4o-2024-08-06": {
+        "input_usd_per_1m_tokens": 2.5,
+        "cached_input_usd_per_1m_tokens": 1.25,
+        "output_usd_per_1m_tokens": 10.0
+      },
+      "gpt-4o-2024-11-20": {
+        "input_usd_per_1m_tokens": 2.5,
+        "cached_input_usd_per_1m_tokens": 1.25,
+        "output_usd_per_1m_tokens": 10.0
+      }
+    }
+  },
+  "generation_defaults": {
+    "temperature": 0.0,
+    "top_p": 1.0,
+    "max_tokens": 512,
+    "stop": null,
+    "stream": false
+  },
+  "experiment_defaults": {
+    "batch_size": 1,
+    "max_concurrency": 1,
+    "request_timeout_seconds": 60,
+    "log_raw_response": false,
+    "save_usage": true,
+    "save_prompt": false,
+    "save_completion": true,
+    "notes": "Call traces store raw usage and response metadata, but not prompt text or API keys."
+  },
+  "smoke_test": {
+    "check_models": true,
+    "max_tokens": 32,
+    "temperature": 0.0,
+    "messages": [
+      {
+        "role": "system",
+        "content": "You are a concise API smoke test assistant."
+      },
+      {
+        "role": "user",
+        "content": "Reply with exactly: api smoke test ok"
+      }
+    ]
+  }
+}

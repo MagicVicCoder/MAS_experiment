@@ -1,0 +1,67 @@
+{
+  "id": "local_vllm_qwen32b_8003",
+  "name": "local_vllm_qwen32b_8003",
+  "provider": "openai_compatible",
+  "description": "Local vLLM service for Qwen2.5-32B-Instruct on port 8003. This is the preferred local model for reproducing experiments.",
+  "client": {
+    "type": "openai_compatible",
+    "base_url": "http://127.0.0.1:8003/v1",
+    "api_key": "",
+    "api_key_env": "VLLM_API_KEY",
+    "api_key_header": "Authorization",
+    "api_key_prefix": "Bearer",
+    "require_api_key": false,
+    "timeout_seconds": 120,
+    "max_retries": 3,
+    "retry_backoff_seconds": 2,
+    "extra_headers": {},
+    "extra_body": {}
+  },
+  "endpoints": {
+    "models": "/models",
+    "chat_completions": "/chat/completions"
+  },
+  "model": {
+    "name": "Qwen/Qwen2.5-32B-Instruct",
+    "served_by": "vllm",
+    "model_path": "/data/hf_models/Qwen2.5-32B-Instruct",
+    "max_model_len": 2048,
+    "context_window": 2048,
+    "supports_chat_completions": true,
+    "supports_stream": false,
+    "supports_usage": true,
+    "notes": "vLLM was started with tensor-parallel-size=2, dtype=half, max-model-len=2048, max-num-seqs=4."
+  },
+  "generation_defaults": {
+    "temperature": 0.0,
+    "top_p": 1.0,
+    "max_tokens": 512,
+    "stop": null,
+    "stream": false
+  },
+  "experiment_defaults": {
+    "batch_size": 1,
+    "max_concurrency": 1,
+    "request_timeout_seconds": 120,
+    "log_raw_response": false,
+    "save_usage": true,
+    "save_prompt": true,
+    "save_completion": true
+  },
+  "smoke_test": {
+    "check_models": true,
+    "max_tokens": 32,
+    "temperature": 0.0,
+    "messages": [
+      {
+        "role": "system",
+        "content": "You are a concise API smoke test assistant."
+      },
+      {
+        "role": "user",
+        "content": "Reply with exactly: api smoke test ok"
+      }
+    ]
+  }
+}
+
