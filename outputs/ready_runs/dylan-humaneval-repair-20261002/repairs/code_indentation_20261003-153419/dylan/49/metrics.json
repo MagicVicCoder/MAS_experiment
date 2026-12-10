@@ -1,0 +1,135 @@
+{
+  "method": "dylan",
+  "dataset": "humaneval_plus",
+  "index": 49,
+  "correct": true,
+  "status": "completed",
+  "prediction": "# Check for exactly one dot in the filename\n    if file_name.count('.') != 1:\n        return 'No'\n    \n    # Split the filename into base and extension\n    base, ext = file_name.split('.')\n    \n    # Validate the extension\n    if ext not in ['txt', 'exe', 'dll']:\n        return 'No'\n    \n    # Validate the base part\n    if not base or not base[0].isalpha():\n        return 'No'\n    \n    # Count digits in the base part\n    digit_count = sum(c.isdigit() for c in base)\n    if digit_count > 3:\n        return 'No'\n    \n    return 'Yes'",
+  "metadata": {
+    "agent_roles": [
+      "PythonAssistant",
+      "AlgorithmDeveloper",
+      "ComputerScientist",
+      "Programmer"
+    ],
+    "judge_roles": [
+      "Passer",
+      "Tester",
+      "Reflector",
+      "Ranker"
+    ],
+    "role_source": "code/HumanEval/exp_human_eval.sh",
+    "native_pipeline": "CoLLMLP",
+    "importance": [
+      0.171875,
+      0.3096064814814815,
+      0.3096064814814815,
+      0.20891203703703703,
+      0.28009259259259256,
+      0.25925925925925924,
+      0.25925925925925924,
+      0.2013888888888889,
+      0,
+      0.3333333333333333,
+      0.3333333333333333,
+      0.3333333333333333,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "generated_tests": [
+      "assert file_name_check('file1234.dll') == 'No'",
+      "assert file_name_check('.exe') == 'No'",
+      "assert file_name_check('example') == 'No'",
+      "assert file_name_check('a1234.txt') == 'No'  # One digit over the limit",
+      "assert file_name_check('a123.txt') == 'Yes'  # Maximum digit count case",
+      "assert file_name_check('test123.dll') == 'Yes'",
+      "assert file_name_check('a12.txt') == 'Yes'  # Maximum digit count case",
+      "assert file_name_check('1234file.txt') == 'No'",
+      "assert file_name_check('example.doc') == 'No'",
+      "assert file_name_check('.txt') == 'No'"
+    ],
+    "response_count": 10,
+    "prompt_tokens": 10769,
+    "completion_tokens": 3595,
+    "completions": [
+      [
+        "```python\ndef file_name_check(file_name: str) -> str:\n    \"\"\"Create a function which takes a string representing a file's name, and returns\n    'Yes' if the the file's name is valid, and returns 'No' otherwise.\n    A file's name is considered to be valid if and only if all the following conditions \n    are met:\n    - There should not be more than three digits ('0'-'9') in the file's name.\n    - The file's name contains exactly one dot '.'\n    - The substring before the dot should not be empty, and it starts with a letter from \n    the latin alphapet ('a'-'z' and 'A'-'Z').\n    - The substring after the dot should be one of these: ['txt', 'exe', 'dll']\n    Examples:\n    >>> file_name_check('example.txt')\n    'Yes'\n    >>> file_name_check('1example.dll')\n    'No'\n    \"\"\"\n    parts = file_name.split('.')\n    if len(parts) != 2 or not parts[0] or not parts[0][0].isalpha():\n        return 'No'\n    if parts[1] not in ['txt', 'exe', 'dll']:\n        return 'No'\n    if sum(c.isdigit() for c in file_name) > 3:\n        return 'No'\n    return 'Yes'\n```",
+        null,
+        null
+      ],
+      [
+        "```python\ndef file_name_check(file_name: str) -> str:\n    \"\"\"Create a function which takes a string representing a file's name, and returns\n    'Yes' if the the file's name is valid, and returns 'No' otherwise.\n    A file's name is considered to be valid if and only if all the following conditions \n    are met:\n    - There should not be more than three digits ('0'-'9') in the file's name.\n    - The file's name contains exactly one dot '.'\n    - The substring before the dot should not be empty, and it starts with a letter from \n    the latin alphapet ('a'-'z' and 'A'-'Z').\n    - The substring after the dot should be one of these: ['txt', 'exe', 'dll']\n    Examples:\n    >>> file_name_check('example.txt')\n    'Yes'\n    >>> file_name_check('1example.dll')\n    'No'\n    \"\"\"\n    # Check for exactly one dot in the filename\n    if file_name.count('.') != 1:\n        return 'No'\n    \n    # Split the filename into base and extension\n    base, ext = file_name.split('.')\n    \n    # Validate the extension\n    if ext not in ['txt', 'exe', 'dll']:\n        return 'No'\n    \n    # Validate the base part\n    if not base or not base[0].isalpha():\n        return 'No'\n    \n    # Count digits in the base part\n    digit_count = sum(c.isdigit() for c in base)\n    if digit_count > 3:\n        return 'No'\n    \n    return 'Yes'\n```",
+        "```python\ndef file_name_check(file_name: str) -> str:\n    \"\"\"Create a function which takes a string representing a file's name, and returns\n    'Yes' if the the file's name is valid, and returns 'No' otherwise.\n    A file's name is considered to be valid if and only if all the following conditions \n    are met:\n    - There should not be more than three digits ('0'-'9') in the file's name.\n    - The file's name contains exactly one dot '.'\n    - The substring before the dot should not be empty, and it starts with a letter from \n    the latin alphapet ('a'-'z' and 'A'-'Z').\n    - The substring after the dot should be one of these: ['txt', 'exe', 'dll']\n    Examples:\n    >>> file_name_check('example.txt')\n    'Yes'\n    >>> file_name_check('1example.dll')\n    'No'\n    \"\"\"\n    # Check for exactly one dot in the filename\n    if file_name.count('.') != 1:\n        return 'No'\n    \n    # Split the filename into base and extension\n    base, ext = file_name.split('.')\n    \n    # Validate the extension\n    if ext not in ['txt', 'exe', 'dll']:\n        return 'No'\n    \n    # Validate the base part\n    if not base or not base[0].isalpha():\n        return 'No'\n    \n    # Count digits in the base part\n    digit_count = sum(c.isdigit() for c in base)\n    \n    # Return based on digit count\n    return 'Yes' if digit_count <= 3 else 'No'\n```\n# Scores: [5, 5, 5]",
+        null
+      ],
+      [
+        "```python\ndef file_name_check(file_name: str) -> str:\n    \"\"\"Create a function which takes a string representing a file's name, and returns\n    'Yes' if the the file's name is valid, and returns 'No' otherwise.\n    A file's name is considered to be valid if and only if all the following conditions \n    are met:\n    - There should not be more than three digits ('0'-'9') in the file's name.\n    - The file's name contains exactly one dot '.'\n    - The substring before the dot should not be empty, and it starts with a letter from \n    the latin alphapet ('a'-'z' and 'A'-'Z').\n    - The substring after the dot should be one of these: ['txt', 'exe', 'dll']\n    Examples:\n    >>> file_name_check('example.txt')\n    'Yes'\n    >>> file_name_check('1example.dll')\n    'No'\n    \"\"\"\n    # Check for exactly one dot in the filename\n    if file_name.count('.') != 1:\n        return 'No'\n    \n    # Split the filename into base and extension\n    base, ext = file_name.split('.')\n    \n    # Validate the extension\n    if ext not in ['txt', 'exe', 'dll']:\n        return 'No'\n    \n    # Validate the base part\n    if not base or not base[0].isalpha():\n        return 'No'\n    \n    # Count digits in the base part\n    digit_count = sum(c.isdigit() for c in base)\n    \n    # Return based on digit count\n    return 'Yes' if digit_count <= 3 else 'No'\n```",
+        "```python\ndef file_name_check(file_name: str) -> str:\n    \"\"\"Create a function which takes a string representing a file's name, and returns\n    'Yes' if the the file's name is valid, and returns 'No' otherwise.\n    A file's name is considered to be valid if and only if all the following conditions \n    are met:\n    - There should not be more than three digits ('0'-'9') in the file's name.\n    - The file's name contains exactly one dot '.'\n    - The substring before the dot should not be empty, and it starts with a letter from \n    the latin alphapet ('a'-'z' and 'A'-'Z').\n    - The substring after the dot should be one of these: ['txt', 'exe', 'dll']\n    Examples:\n    >>> file_name_check('example.txt')\n    'Yes'\n    >>> file_name_check('1example.dll')\n    'No'\n    \"\"\"\n    # Check for exactly one dot in the filename\n    if file_name.count('.') != 1:\n        return 'No'\n    \n    # Split the filename into base and extension\n    base, ext = file_name.split('.')\n    \n    # Validate the extension\n    if ext not in ['txt', 'exe', 'dll']:\n        return 'No'\n    \n    # Validate the base part\n    if not base or not base[0].isalpha():\n        return 'No'\n    \n    # Count digits in the base part\n    digit_count = sum(c.isdigit() for c in base)\n    \n    # Return based on digit count\n    return 'Yes' if digit_count <= 3 else 'No'\n```\n# Score: [[5, 5, 5]]",
+        null
+      ],
+      [
+        "```python\ndef file_name_check(file_name: str) -> str:\n    \"\"\"Create a function which takes a string representing a file's name, and returns\n    'Yes' if the the file's name is valid, and returns 'No' otherwise.\n    A file's name is considered to be valid if and only if all the following conditions \n    are met:\n    - There should not be more than three digits ('0'-'9') in the file's name.\n    - The file's name contains exactly one dot '.'\n    - The substring before the dot should not be empty, and it starts with a letter from \n    the latin alphapet ('a'-'z' and 'A'-'Z').\n    - The substring after the dot should be one of these: ['txt', 'exe', 'dll']\n    Examples:\n    >>> file_name_check('example.txt')\n    'Yes'\n    >>> file_name_check('1example.dll')\n    'No'\n    \"\"\"\n    # Check for exactly one dot in the filename\n    if file_name.count('.') != 1:\n        return 'No'\n    \n    # Split the filename into base and extension\n    base, ext = file_name.split('.')\n    \n    # Check if the base starts with a letter and has at most 3 digits\n    if not base or not base[0].isalpha() or sum(c.isdigit() for c in base) > 3:\n        return 'No'\n    \n    # Check if the extension is one of the allowed types\n    if ext not in ['txt', 'exe', 'dll']:\n        return 'No'\n    \n    return 'Yes'\n```",
+        "```python\ndef file_name_check(file_name: str) -> str:\n    \"\"\"Create a function which takes a string representing a file's name, and returns\n    'Yes' if the the file's name is valid, and returns 'No' otherwise.\n    A file's name is considered to be valid if and only if all the following conditions \n    are met:\n    - There should not be more than three digits ('0'-'9') in the file's name.\n    - The file's name contains exactly one dot '.'\n    - The substring before the dot should not be empty, and it starts with a letter from \n    the latin alphapet ('a'-'z' and 'A'-'Z').\n    - The substring after the dot should be one of these: ['txt', 'exe', 'dll']\n    Examples:\n    >>> file_name_check('example.txt')\n    'Yes'\n    >>> file_name_check('1example.dll')\n    'No'\n    \"\"\"\n    # Check for exactly one dot in the filename\n    if file_name.count('.') != 1:\n        return 'No'\n    \n    # Split the filename into base and extension\n    base, ext = file_name.split('.')\n    \n    # Validate the extension\n    if ext not in ['txt', 'exe', 'dll']:\n        return 'No'\n    \n    # Validate the base part\n    if not base or not base[0].isalpha():\n        return 'No'\n    \n    # Count digits in the base part\n    digit_count = sum(c.isdigit() for c in base)\n    \n    # Return based on digit count\n    return 'Yes' if digit_count <= 3 else 'No'\n```\n# Scores: [[4, 5, 4]]\n```",
+        null
+      ],
+      [
+        null,
+        null,
+        null
+      ],
+      [
+        null,
+        null,
+        null
+      ],
+      [
+        null,
+        null,
+        null
+      ],
+      [
+        null,
+        null,
+        null
+      ]
+    ],
+    "actual_agent_nums": 4,
+    "actual_judge_nums": 4
+  },
+  "evalplus": {
+    "correct": true,
+    "base_status": "pass",
+    "plus_status": "pass",
+    "evalplus_version": "0.3.1",
+    "dataset_version": "v0.1.10",
+    "task_id": "HumanEval/141"
+  },
+  "latency_seconds": 166.48486051894724,
+  "usage": {
+    "input_tokens": 10769,
+    "cached_input_tokens": null,
+    "cache_write_input_tokens": null,
+    "output_tokens": 3595,
+    "reasoning_tokens": null,
+    "total_tokens": 14364,
+    "response_models": "Qwen/Qwen2.5-32B-Instruct",
+    "api_input_cost_usd": 0.0,
+    "api_cached_input_cost_usd": 0.0,
+    "api_cache_write_cost_usd": 0.0,
+    "api_output_cost_usd": 0.0,
+    "api_cost_usd": 0,
+    "llm_calls": 10,
+    "failed_llm_calls": 0,
+    "http_attempts": 10,
+    "pricing_missing_calls": 0,
+    "p50_latency_ms": 16509.171,
+    "p95_latency_ms": 18586.834
+  },
+  "actual_agent_nums": 4
+}

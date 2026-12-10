@@ -1,0 +1,371 @@
+diff --git a/.gitignore b/.gitignore
+index 034e3e7..6019d5b 100644
+--- a/.gitignore
++++ b/.gitignore
+@@ -121,6 +121,8 @@ celerybeat.pid
+ 
+ # Environments
+ .env
++.env.local
++.conda_env/
+ .venv
+ env/
+ venv/
+diff --git a/code/HumanEval/llmlp_listwise_human_eval.py b/code/HumanEval/llmlp_listwise_human_eval.py
+index ccdcf85..fdc08c2 100644
+--- a/code/HumanEval/llmlp_listwise_human_eval.py
++++ b/code/HumanEval/llmlp_listwise_human_eval.py
+@@ -1,6 +1,7 @@
+ import ast
+ import json
+ import os
++import dylan_env  # noqa: F401
+ import openai
+ import random
+ import sys
+diff --git a/code/HumanEval/utils.py b/code/HumanEval/utils.py
+index 72feca0..3e47d3d 100644
+--- a/code/HumanEval/utils.py
++++ b/code/HumanEval/utils.py
+@@ -5,6 +5,7 @@ import re
+ import time
+ import pandas as pd
+ from prompt_lib import MMLU_QUESTION, TEMPERATURE, MAX_TOKENS, construct_ranking_message
++import dylan_env  # noqa: F401
+ import openai
+ from human_eval.data import read_problems, write_jsonl
+ from human_eval.execution import TimeoutException, create_tempdir, reliability_guard, swallow_io, time_limit
+@@ -73,82 +74,18 @@ def get_human_eval_qa_pairs():
+     return problems
+ 
+ def check_function_result(python_code: str, timeout: float = 5.0) -> Dict:
+-    """
+-    Evaluates the functional correctness of a completion by running the test
+-    suite provided in the problem. 
+-
+-    :param completion_id: an optional completion ID so we can match
+-        the results later even if execution finishes asynchronously.
+-    """
+-
+-    def unsafe_execute():
+-
+-        with create_tempdir():
+-
+-            # These system calls are needed when cleaning up tempdir.
+-            import os
+-            import shutil
+-            rmtree = shutil.rmtree
+-            rmdir = os.rmdir
+-            chdir = os.chdir
+-
+-            # Disable functionalities that can make destructive changes to the test.
+-            reliability_guard()
+-
+-            # Construct the check program and run it.
+-            check_program = python_code + "\n"
+-
+-            try:
+-                exec_globals = {}
+-                with swallow_io():
+-                    with time_limit(timeout):
+-                        exec(check_program, exec_globals)
+-                result.append("passed")
+-            except TimeoutException:
+-                result.append("timed out")
+-            except BaseException as e:
+-                result.append(f"failed: {e}")
+-
+-            # Needed for cleaning up.
+-            shutil.rmtree = rmtree
+-            os.rmdir = rmdir
+-            os.chdir = chdir
+-
+-    manager = multiprocessing.Manager()
+-    result = manager.list()
+-
+-    p = multiprocessing.Process(target=unsafe_execute)
+-    p.start()
+-    p.join(timeout=timeout + 1)
+-    if p.is_alive():
+-        p.kill()
+-
+-    if not result:
+-        result.append("timed out")
+-
+-    return dict(
+-        passed=result[0] == "passed",
+-        result=result[0],
+-    )
++    from shared_utils.eval.code_sandbox import run_python
++    result = run_python(python_code, timeout)
++    return {"passed":result["passed"], "result":result["result"]}
+ 
+ def generate_answer(answer_context, model):
+-    print("question context: ")
+-    print(answer_context)
+-    try:
+-        completion = openai.ChatCompletion.create(
+-                #   model=model,
+-                  engine=model,
+-                  temperature=TEMPERATURE,
+-                  messages=answer_context,
+-                  max_tokens=MAX_TOKENS,
+-                  n=1)
+-    except Exception as e:
+-        print(e)
+-        print("retrying due to an error......")
+-        time.sleep(10)
+-        return generate_answer(answer_context, model)
+-
+-    return completion["choices"][0]["message"]["content"], completion["usage"]["prompt_tokens"], completion["usage"]["completion_tokens"]
++    import os
++    from shared_utils.llm import LLMClient
++    path = os.environ.get("DYLAN_LLM_CONFIG")
++    if not path: raise RuntimeError("DYLAN_LLM_CONFIG must be explicit")
++    response = LLMClient.from_config(path).generate(answer_context,
++        max_tokens=int(os.environ.get("DYLAN_LLM_MAX_TOKENS", "512")))
++    return response.text, response.prompt_tokens or 0, response.completion_tokens or 0
+ 
+ def parse_single_choice(reply):
+     pattern = r'\(([ABCDabcd])\)'
+@@ -209,37 +146,15 @@ def py_is_syntax_valid(code: str) -> bool:
+         return False
+     
+ def get_unit_test_output(func: str, assert_statement: str, timeout: int = 5) -> str:
+-    def get_call_str(assert_statement: str) -> str:
+-        ast_parsed = ast.parse(assert_statement)
+-        try:
+-            call_str = ast_parsed.body[0].test.left # type: ignore
+-        except:
+-            call_str = ast_parsed.body[0].test # type: ignore
+-
+-        return astunparse.unparse(call_str).strip()
+-    def function_with_timeout(func, args, timeout):
+-        result_container = []
+-
+-        def wrapper():
+-            result_container.append(func(*args))
+-
+-        thread = PropagatingThread(target=wrapper)
+-        thread.start()
+-        thread.join(timeout)
+-
+-        if thread.is_alive():
+-            raise TimeoutError()
+-        else:
+-            return result_container[0]
++    from shared_utils.eval.code_sandbox import run_python
+     try:
+-        exec(f"from typing import *\n{func}", globals()) # not safe
+-        func_call = get_call_str(assert_statement)
+-        output = function_with_timeout(eval, (func_call, globals()), timeout)
+-        return str(output)
+-    except TimeoutError:
+-        return "TIMEOUT"
+-    except Exception as e:
+-        return str(e)
++        test = ast.parse(assert_statement).body[0].test
++        call = test.left if isinstance(test, ast.Compare) else test
++        expr = astunparse.unparse(call).strip()
++        result = run_python("from typing import *\n" + func + "\nprint(repr(" + expr + "))", timeout)
++        return result["stdout"].strip() if result["passed"] else result["result"]
++    except Exception as exc:
++        return str(exc)
+ 
+ def parse_judge_attitude(agent_response, question, role, former_results):
+     if role == "Passer":
+diff --git a/code/MATH/eval_math.py b/code/MATH/eval_math.py
+index 78c2df4..c79e6ba 100644
+--- a/code/MATH/eval_math.py
++++ b/code/MATH/eval_math.py
+@@ -1,5 +1,6 @@
+ import json
+ import os
++import dylan_env  # noqa: F401
+ import openai
+ import numpy as np
+ import time
+diff --git a/code/MATH/eval_mmlu.py b/code/MATH/eval_mmlu.py
+index 57d478c..253b799 100644
+--- a/code/MATH/eval_mmlu.py
++++ b/code/MATH/eval_mmlu.py
+@@ -1,5 +1,6 @@
+ import json
+ import os
++import dylan_env  # noqa: F401
+ import openai
+ import numpy as np
+ import time
+diff --git a/code/MATH/llmlp_gen_math_listwise_cot.py b/code/MATH/llmlp_gen_math_listwise_cot.py
+index 5e00ad7..be142e7 100644
+--- a/code/MATH/llmlp_gen_math_listwise_cot.py
++++ b/code/MATH/llmlp_gen_math_listwise_cot.py
+@@ -4,6 +4,7 @@ import pandas as pd
+ import json
+ import time
+ import random
++import dylan_env  # noqa: F401
+ import openai
+ import sys
+ import os
+diff --git a/code/MATH/llmlp_gen_math_listwise_deeper_markov.py b/code/MATH/llmlp_gen_math_listwise_deeper_markov.py
+index 2489eb8..2369452 100644
+--- a/code/MATH/llmlp_gen_math_listwise_deeper_markov.py
++++ b/code/MATH/llmlp_gen_math_listwise_deeper_markov.py
+@@ -4,6 +4,7 @@ import pandas as pd
+ import json
+ import time
+ import random
++import dylan_env  # noqa: F401
+ import openai
+ import sys
+ import os
+diff --git a/code/MATH/llmlp_gen_mmlu_listwise.py b/code/MATH/llmlp_gen_mmlu_listwise.py
+index 4ceab8a..afb0ce5 100644
+--- a/code/MATH/llmlp_gen_mmlu_listwise.py
++++ b/code/MATH/llmlp_gen_mmlu_listwise.py
+@@ -5,6 +5,7 @@ import pandas as pd
+ import json
+ import time
+ import random
++import dylan_env  # noqa: F401
+ import openai
+ import sys
+ 
+diff --git a/code/MMLU/llmlp_listwise_math.py b/code/MMLU/llmlp_listwise_math.py
+index 4b4e38b..d3d26e1 100644
+--- a/code/MMLU/llmlp_listwise_math.py
++++ b/code/MMLU/llmlp_listwise_math.py
+@@ -1,6 +1,7 @@
+ import ast
+ import json
+ import os
++import dylan_env  # noqa: F401
+ import openai
+ import random
+ import sys
+diff --git a/code/MMLU/llmlp_listwise_mmlu.py b/code/MMLU/llmlp_listwise_mmlu.py
+index 3e42416..8cd8fb0 100644
+--- a/code/MMLU/llmlp_listwise_mmlu.py
++++ b/code/MMLU/llmlp_listwise_mmlu.py
+@@ -1,6 +1,7 @@
+ import ast
+ import json
+ import os
++import dylan_env  # noqa: F401
+ import openai
+ import random
+ import sys
+diff --git a/code/MMLU/utils.py b/code/MMLU/utils.py
+index f0d02a1..8013923 100644
+--- a/code/MMLU/utils.py
++++ b/code/MMLU/utils.py
+@@ -4,6 +4,7 @@ import re
+ import time
+ import pandas as pd
+ from prompt_lib import MMLU_QUESTION, COMPLEX_COT_EXAMPLES, TEMPERATURE, MAX_TOKENS
++import dylan_env  # noqa: F401
+ import openai
+ import backoff
+ from openai.error import RateLimitError, APIError, ServiceUnavailableError, APIConnectionError, Timeout
+diff --git a/code/demo/LLMLP.py b/code/demo/LLMLP.py
+index 2af1248..5bf8308 100644
+--- a/code/demo/LLMLP.py
++++ b/code/demo/LLMLP.py
+@@ -85,7 +85,6 @@ class LLMLP:
+         resp_cnt = 0
+         total_prompt_tokens, total_completion_tokens = 0, 0
+         self.set_allnodes_deactivated()
+-        assert self.rounds > 2
+         # question = format_question(question, self.qtype)
+ 
+         # shuffle the order of agents
+@@ -105,6 +104,10 @@ class LLMLP:
+                 if reached:
+                     return reply, resp_cnt, get_completions(), total_prompt_tokens, total_completion_tokens
+ 
++        if self.rounds == 1:
++            completions = get_completions()
++            return most_frequent([self.nodes[idx].get_answer() for idx in activated_indices], self.cmp_res)[0], resp_cnt, completions, total_prompt_tokens, total_completion_tokens
++
+         loop_indices = list(range(self.agents, self.agents*2))
+         random.shuffle(loop_indices)
+ 
+@@ -121,6 +124,10 @@ class LLMLP:
+                 if reached:
+                     return reply, resp_cnt, get_completions(), total_prompt_tokens, total_completion_tokens
+ 
++        if self.rounds == 2:
++            completions = get_completions()
++            return most_frequent([self.nodes[idx].get_answer() for idx in activated_indices], self.cmp_res)[0], resp_cnt, completions, total_prompt_tokens, total_completion_tokens
++
+         idx_mask = list(range(self.agents))
+         idxs = list(range(self.agents, self.agents*2))
+         for rid in range(2, self.rounds):
+diff --git a/code/demo/run_DyLAN.py b/code/demo/run_DyLAN.py
+index fc94628..de1a10f 100644
+--- a/code/demo/run_DyLAN.py
++++ b/code/demo/run_DyLAN.py
+@@ -1,6 +1,7 @@
+ import ast
+ import json
+ import os
++import dylan_env  # noqa: F401
+ import openai
+ import random
+ import sys
+diff --git a/code/demo/utils.py b/code/demo/utils.py
+index 1d8c582..9e46a35 100644
+--- a/code/demo/utils.py
++++ b/code/demo/utils.py
+@@ -3,10 +3,9 @@ import os
+ import re
+ import time
+ import pandas as pd
+-from prompt_lib import MMLU_QUESTION, COMPLEX_COT_EXAMPLES, TEMPERATURE, MAX_TOKENS
+-import openai
+-import backoff
+-from openai.error import RateLimitError, APIError, ServiceUnavailableError, APIConnectionError, Timeout
++from prompt_lib import MMLU_QUESTION, COMPLEX_COT_EXAMPLES
++import dylan_env  # noqa: F401
++from shared_utils.llm import LLMClient
+ 
+ 
+ class OutOfQuotaException(Exception):
+@@ -324,25 +323,18 @@ def extract_math_answer(pred_str):
+         pred=a
+     return pred
+ 
+-@backoff.on_exception(backoff.expo, (RateLimitError, APIError, ServiceUnavailableError, APIConnectionError, Timeout), max_tries=20)
+ def generate_answer(answer_context, model):
+-    try:
+-        completion = openai.ChatCompletion.create(
+-                #   model=model,
+-                  engine=model,
+-                  messages=answer_context,
+-                  temperature=TEMPERATURE,
+-                  max_tokens=MAX_TOKENS,
+-                  n=1)
+-    except RateLimitError as e:
+-        if "You exceeded your current quota, please check your plan and billing details" in e.user_message:
+-            raise OutOfQuotaException(openai.api_key)
+-        elif "Your access was terminated due to violation of our policies" in e.user_message:
+-            raise AccessTerminatedException(openai.api_key)
+-        else:
+-            raise e
+-
+-    return completion["choices"][0]["message"]["content"], completion["usage"]["prompt_tokens"], completion["usage"]["completion_tokens"]
++    config_path = os.environ.get("DYLAN_LLM_CONFIG")
++    if not config_path:
++        raise RuntimeError("DYLAN_LLM_CONFIG must be set to use DyLAN LLM generation")
++
++    max_tokens = os.environ.get("DYLAN_LLM_MAX_TOKENS")
++    response = LLMClient.from_config(config_path).generate(
++        answer_context,
++        model=None,
++        max_tokens=int(max_tokens) if max_tokens else None,
++    )
++    return response.text, response.prompt_tokens or 0, response.completion_tokens or 0
+ 
+ def parse_single_choice(reply):
+     pattern = r'\(([ABCDabcd])\)'

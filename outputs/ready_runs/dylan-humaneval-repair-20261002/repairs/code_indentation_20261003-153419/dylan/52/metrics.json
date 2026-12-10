@@ -1,0 +1,134 @@
+{
+  "method": "dylan",
+  "dataset": "humaneval_plus",
+  "index": 52,
+  "correct": false,
+  "status": "completed",
+  "prediction": "from typing import List\n    \"\"\" Input to this function is a string containing multiple groups of nested parentheses. Your goal is to\n    separate those group into separate strings and return the list of those.\n    Separate groups are balanced (each open brace is properly closed) and not nested within each other\n    Ignore any spaces in the input string.\n    >>> separate_paren_groups('( ) (( )) (( )( ))')\n    ['()', '(())', '(()())']\n    \"\"\"\n    paren_string = paren_string.replace(\" \", \"\")\n    result = []\n    balance = 0\n    start_index = 0\n    for i, char in enumerate(paren_string):\n        if char == '(':\n            if balance == 0:\n                start_index = i\n            balance += 1\n        elif char == ')':\n            balance -= 1\n            if balance == 0:\n                result.append(paren_string[start_index:i+1])\n    return result",
+  "metadata": {
+    "agent_roles": [
+      "PythonAssistant",
+      "AlgorithmDeveloper",
+      "ComputerScientist",
+      "Programmer"
+    ],
+    "judge_roles": [
+      "Passer",
+      "Tester",
+      "Reflector",
+      "Ranker"
+    ],
+    "role_source": "code/HumanEval/exp_human_eval.sh",
+    "native_pipeline": "CoLLMLP",
+    "importance": [
+      0.30220588235294116,
+      0.30220588235294116,
+      0.19779411764705881,
+      0.19779411764705881,
+      0.2702614379084967,
+      0.2702614379084967,
+      0.2506535947712418,
+      0.20882352941176469,
+      0,
+      0.3333333333333333,
+      0.3333333333333333,
+      0.3333333333333333,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "generated_tests": [
+      "assert separate_paren_groups('( ) (( )) (( )( ))') == ['()', '(())', '(()())']",
+      "assert separate_paren_groups('((((()))))') == ['((((())))']",
+      "assert separate_paren_groups(' ( () ) ( ( () ) ) ') == ['()', '(())', '(()())']",
+      "assert separate_paren_groups('()((()))((())())') == ['()', '(())', '(()())']",
+      "assert separate_paren_groups('()(()())(())') == ['()', '(()())', '(())']",
+      "assert separate_paren_groups('') == []",
+      "assert separate_paren_groups('()()') == ['()', '()']",
+      "assert separate_paren_groups('((()))') == ['((()))']",
+      "assert separate_paren_groups('(()(()))((()))()') == ['(()(()))', '((()))', '()']"
+    ],
+    "response_count": 10,
+    "prompt_tokens": 8557,
+    "completion_tokens": 3136,
+    "completions": [
+      [
+        "```python\nfrom typing import List\n\ndef separate_paren_groups(paren_string: str) -> List[str]:\n    \"\"\" Input to this function is a string containing multiple groups of nested parentheses. Your goal is to\n    separate those group into separate strings and return the list of those.\n    Separate groups are balanced (each open brace is properly closed) and not nested within each other\n    Ignore any spaces in the input string.\n    >>> separate_paren_groups('( ) (( )) (( )( ))')\n    ['()', '(())', '(()())']\n    \"\"\"\n    paren_string = paren_string.replace(\" \", \"\")\n    result = []\n    balance = 0\n    start_index = 0\n    \n    for i, char in enumerate(paren_string):\n        if char == '(':\n            if balance == 0:\n                start_index = i\n            balance += 1\n        elif char == ')':\n            balance -= 1\n            if balance == 0:\n                result.append(paren_string[start_index:i+1])\n    \n    return result\n```",
+        null,
+        null
+      ],
+      [
+        "```python\nfrom typing import List\n\ndef separate_paren_groups(paren_string: str) -> List[str]:\n    \"\"\" Input to this function is a string containing multiple groups of nested parentheses. Your goal is to\n    separate those group into separate strings and return the list of those.\n    Separate groups are balanced (each open brace is properly closed) and not nested within each other\n    Ignore any spaces in the input string.\n    >>> separate_paren_groups('( ) (( )) (( )( ))')\n    ['()', '(())', '(()())']\n    \"\"\"\n    paren_string = paren_string.replace(\" \", \"\")\n    result = []\n    balance = 0\n    start_index = 0\n    for i, char in enumerate(paren_string):\n        if char == '(':\n            if balance == 0:\n                start_index = i\n            balance += 1\n        elif char == ')':\n            balance -= 1\n            if balance == 0:\n                result.append(paren_string[start_index:i+1])\n    return result\n```",
+        "```python\nfrom typing import List\n\ndef separate_paren_groups(paren_string: str) -> List[str]:\n    \"\"\" Input to this function is a string containing multiple groups of nested parentheses. Your goal is to\n    separate those group into separate strings and return the list of those.\n    Separate groups are balanced (each open brace is properly closed) and not nested within each other\n    Ignore any spaces in the input string.\n    >>> separate_paren_groups('( ) (( )) (( )( ))')\n    ['()', '(())', '(()())']\n    \"\"\"\n    paren_string = paren_string.replace(\" \", \"\")\n    result = []\n    balance = 0\n    start_index = 0\n    \n    for i, char in enumerate(paren_string):\n        if char == '(':\n            if balance == 0:\n                start_index = i\n            balance += 1\n        elif char == ')':\n            balance -= 1\n            if balance == 0:\n                result.append(paren_string[start_index:i+1])\n            elif balance < 0:\n                raise ValueError(\"Unbalanced parentheses detected\")\n    \n    if balance != 0:\n        raise ValueError(\"Unbalanced parentheses detected\")\n    \n    return result\n```\n[[4, 5, 5]]",
+        null
+      ],
+      [
+        "```python\nfrom typing import List\n\ndef separate_paren_groups(paren_string: str) -> List[str]:\n    \"\"\" Input to this function is a string containing multiple groups of nested parentheses. Your goal is to\n    separate those group into separate strings and return the list of those.\n    Separate groups are balanced (each open brace is properly closed) and not nested within each other\n    Ignore any spaces in the input string.\n    >>> separate_paren_groups('( ) (( )) (( )( ))')\n    ['()', '(())', '(()())']\n    \"\"\"\n    paren_string = paren_string.replace(\" \", \"\")  # Remove spaces from the input string\n    groups = []\n    stack = []\n    current_group = \"\"\n    \n    for char in paren_string:\n        if char == '(':\n            stack.append(char)\n            current_group += char\n        elif char == ')':\n            stack.pop()\n            current_group += char\n            if not stack:  # If the stack is empty, we've completed a group\n                groups.append(current_group)\n                current_group = \"\"  # Reset current_group for the next set of parentheses\n    \n    return groups\n```",
+        "```python\nfrom typing import List\n\ndef separate_paren_groups(paren_string: str) -> List[str]:\n    \"\"\" Input to this function is a string containing multiple groups of nested parentheses. Your goal is to\n    separate those group into separate strings and return the list of those.\n    Separate groups are balanced (each open brace is properly closed) and not nested within each other\n    Ignore any spaces in the input string.\n    >>> separate_paren_groups('( ) (( )) (( )( ))')\n    ['()', '(())', '(()())']\n    \"\"\"\n    paren_string = paren_string.replace(\" \", \"\")\n    result = []\n    balance = 0\n    start_index = 0\n    \n    for i, char in enumerate(paren_string):\n        if char == '(':\n            if balance == 0:\n                start_index = i\n            balance += 1\n        elif char == ')':\n            balance -= 1\n            if balance == 0:\n                result.append(paren_string[start_index:i+1])\n            elif balance < 0:\n                raise ValueError(\"Unbalanced parentheses detected\")\n    \n    if balance != 0:\n        raise ValueError(\"Unbalanced parentheses detected\")\n    \n    return result\n```\n[[4, 4, 4]]",
+        null
+      ],
+      [
+        "```python\nfrom typing import List\n\ndef separate_paren_groups(paren_string: str) -> List[str]:\n    \"\"\" Input to this function is a string containing multiple groups of nested parentheses. Your goal is to\n    separate those group into separate strings and return the list of those.\n    Separate groups are balanced (each open brace is properly closed) and not nested within each other\n    Ignore any spaces in the input string.\n    >>> separate_paren_groups('( ) (( )) (( )( ))')\n    ['()', '(())', '(()())']\n    \"\"\"\n    # Remove all spaces from the input string\n    paren_string = paren_string.replace(\" \", \"\")\n    result = []\n    balance = 0\n    start_index = 0\n    \n    for i, char in enumerate(paren_string):\n        if char == '(':\n            balance += 1\n        elif char == ')':\n            balance -= 1\n        \n        # When balance is zero, we have a complete group\n        if balance == 0:\n            result.append(paren_string[start_index:i+1])\n            start_index = i + 1\n            \n    return result\n```",
+        "```python\nfrom typing import List\n\ndef separate_paren_groups(paren_string: str) -> List[str]:\n    \"\"\" Input to this function is a string containing multiple groups of nested parentheses. Your goal is to\n    separate those group into separate strings and return the list of those.\n    Separate groups are balanced (each open brace is properly closed) and not nested within each other\n    Ignore any spaces in the input string.\n    >>> separate_paren_groups('( ) (( )) (( )( ))')\n    ['()', '(())', '(()())']\n    \"\"\"\n    paren_string = paren_string.replace(\" \", \"\")\n    result = []\n    balance = 0\n    start_index = 0\n    \n    for i, char in enumerate(paren_string):\n        if char == '(':\n            if balance == 0:\n                start_index = i\n            balance += 1\n        elif char == ')':\n            balance -= 1\n            if balance == 0:\n                result.append(paren_string[start_index:i+1])\n            elif balance < 0:\n                raise ValueError(\"Unbalanced parentheses detected\")\n    \n    if balance != 0:\n        raise ValueError(\"Unbalanced parentheses detected\")\n    \n    return result\n```\n# Test cases to validate the solution\nassert separate_paren_groups('( ) (( )) (( )( ))') == ['()', '(())', '(()())']\nassert separate_paren_groups('()(()())(())') == ['()', '(()())', '(())']\nassert separate_paren_groups('') == []\nassert separate_paren_groups('()()') == ['()', '()']\nassert separate_paren_groups('((()))') == ['((()))']\nassert separate_paren_groups('(()(()))((()))()') == ['(()(()))', '((()))', '()']\nassert separate_paren_groups('((((()))))') == ['((((()))))']\nassert separate_paren_groups(' ( () ) ( ( () ) ) ') == ['()', '(())', '(()())']\nassert separate_paren_groups('()((()))((())())') == ['()', '((()))', '((())())']\n\n# Scores: Unit Tests, Syntax Checker, Reflector\n[4, 5, 4]\n```",
+        null
+      ],
+      [
+        null,
+        null,
+        null
+      ],
+      [
+        null,
+        null,
+        null
+      ],
+      [
+        null,
+        null,
+        null
+      ],
+      [
+        null,
+        null,
+        null
+      ]
+    ],
+    "actual_agent_nums": 4,
+    "actual_judge_nums": 4
+  },
+  "evalplus": {
+    "correct": false,
+    "base_status": "fail",
+    "plus_status": "fail",
+    "evalplus_version": "0.3.1",
+    "dataset_version": "v0.1.10",
+    "task_id": "HumanEval/1"
+  },
+  "latency_seconds": 144.3265800748486,
+  "usage": {
+    "input_tokens": 8557,
+    "cached_input_tokens": null,
+    "cache_write_input_tokens": null,
+    "output_tokens": 3136,
+    "reasoning_tokens": null,
+    "total_tokens": 11693,
+    "response_models": "Qwen/Qwen2.5-32B-Instruct",
+    "api_input_cost_usd": 0.0,
+    "api_cached_input_cost_usd": 0.0,
+    "api_cache_write_cost_usd": 0.0,
+    "api_output_cost_usd": 0.0,
+    "api_cost_usd": 0,
+    "llm_calls": 10,
+    "failed_llm_calls": 0,
+    "http_attempts": 10,
+    "pricing_missing_calls": 0,
+    "p50_latency_ms": 11413.507,
+    "p95_latency_ms": 21371.171
+  },
+  "actual_agent_nums": 4
+}

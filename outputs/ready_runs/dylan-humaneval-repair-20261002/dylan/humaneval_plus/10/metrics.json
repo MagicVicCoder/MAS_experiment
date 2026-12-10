@@ -1,0 +1,145 @@
+{
+  "method": "dylan",
+  "dataset": "humaneval_plus",
+  "index": 10,
+  "correct": true,
+  "status": "completed",
+  "prediction": "\n    count = 0\n    start = 0\n    while start < len(string):\n        pos = string.find(substring, start)\n        if pos != -1:\n            count += 1\n            start = pos + 1\n        else:\n            break\n    return count",
+  "metadata": {
+    "agent_roles": [
+      "PythonAssistant",
+      "AlgorithmDeveloper",
+      "ComputerScientist",
+      "Programmer"
+    ],
+    "judge_roles": [
+      "Passer",
+      "Tester",
+      "Reflector",
+      "Ranker"
+    ],
+    "role_source": "code/HumanEval/exp_human_eval.sh",
+    "native_pipeline": "CoLLMLP",
+    "importance": [
+      0.3042834733719877,
+      0.1957165266280123,
+      0.1957165266280123,
+      0.3042834733719877,
+      0.30164535432228445,
+      0.26434066682228446,
+      0.2530267662620604,
+      0.18098721259337067,
+      0.3860863095238095,
+      0.1923363095238095,
+      0.21078869047619048,
+      0.21078869047619048,
+      0.2895833333333333,
+      0.2583333333333333,
+      0.2583333333333333,
+      0.19374999999999998,
+      0,
+      0.5,
+      0.5,
+      0
+    ],
+    "generated_tests": [
+      "assert how_many_times('', 'a') == 0",
+      "assert how_many_times('bbbbbbb', 'bb') == 6",
+      "assert how_many_times('abc', 'abcd') == 0",
+      "assert how_many_times('AbcAbcAbc', 'abc') == 0",
+      "assert how_many_times('abcabcabc', 'abc') == 3",
+      "assert how_many_times('ababababa', 'aba') == 3",
+      "assert how_many_times('aaa', 'a') == 3",
+      "assert how_many_times('abc', 'd') == 0",
+      "assert how_many_times('AbcAbcAbc', 'Abc') == 3",
+      "assert how_many_times('abc', '') == 0",
+      "assert how_many_times('', 'a') == 0",
+      "assert how_many_times('aaaaa', 'aa') == 4",
+      "assert how_many_times('AaBbCc', 'Ab') == 0",
+      "assert how_many_times('abcde', 'f') == 0",
+      "assert how_many_times('AaBbCc', 'Ab',) == 0",
+      "assert how_many_times('AaBbCc', 'aB') == 1",
+      "assert how_many_times('ababa', 'aba') == 2",
+      "assert how_many_times('aaa', 'a') == 3",
+      "assert how_many_times('aabbaabb', 'aabb') == 2",
+      "assert how_many_times('abc', 'abc') == 1"
+    ],
+    "response_count": 17,
+    "prompt_tokens": 11761,
+    "completion_tokens": 3967,
+    "completions": [
+      [
+        "```python\ndef how_many_times(string: str, substring: str) -> int:\n    \"\"\" Find how many times a given substring can be found in the original string. Count overlaping cases.\n    >>> how_many_times('', 'a')\n    0\n    >>> how_many_times('aaa', 'a')\n    3\n    >>> how_many_times('aaaa', 'aa')\n    3\n    \"\"\"\n    count = 0\n    start = 0\n    while start < len(string):\n        pos = string.find(substring, start)\n        if pos != -1:\n            count += 1\n            start = pos + 1\n        else:\n            break\n    return count\n```",
+        "```python\ndef how_many_times(string: str, substring: str) -> int:\n    \"\"\" Find how many times a given substring can be found in the original string. Count overlaping cases.\n    >>> how_many_times('', 'a')\n    0\n    >>> how_many_times('aaa', 'a')\n    3\n    >>> how_many_times('aaaa', 'aa')\n    3\n    \"\"\"\n    if not substring:\n        return 0\n    count = 0\n    start = 0\n    while start < len(string):\n        pos = string.find(substring, start)\n        if pos != -1:\n            count += 1\n            start = pos + 1\n        else:\n            break\n    return count\n```\n[[4, 5, 4]]",
+        null
+      ],
+      [
+        "```python\ndef how_many_times(string: str, substring: str) -> int:\n    \"\"\" Find how many times a given substring can be found in the original string. Count overlaping cases.\n    >>> how_many_times('', 'a')\n    0\n    >>> how_many_times('aaa', 'a')\n    3\n    >>> how_many_times('aaaa', 'aa')\n    3\n    \"\"\"\n    count = 0\n    sub_len = len(substring)\n    for i in range(len(string) - sub_len + 1):\n        if string[i:i+sub_len] == substring:\n            count += 1\n    return count\n```",
+        "```python\ndef how_many_times(string: str, substring: str) -> int:\n    \"\"\" Find how many times a given substring can be found in the original string. Count overlaping cases.\n    >>> how_many_times('', 'a')\n    0\n    >>> how_many_times('aaa', 'a')\n    3\n    >>> how_many_times('aaaa', 'aa')\n    3\n    \"\"\"\n    if not substring:  # Handle empty substring case\n        return 0\n    count = 0\n    start = 0\n    while start < len(string):\n        pos = string.find(substring, start)\n        if pos != -1:\n            count += 1\n            start = pos + 1\n        else:\n            break\n    return count\n```\n[[4, 5, 5]]",
+        "```python\ndef how_many_times(string: str, substring: str) -> int:\n    \"\"\" Find how many times a given substring can be found in the original string. Count overlaping cases.\n    >>> how_many_times('', 'a')\n    0\n    >>> how_many_times('aaa', 'a')\n    3\n    >>> how_many_times('aaaa', 'aa')\n    3\n    \"\"\"\n    if not substring or len(substring) > len(string):\n        return 0\n    count = 0\n    for i in range(len(string) - len(substring) + 1):\n        if string[i:i+len(substring)] == substring:\n            count += 1\n    return count\n```\n[[4, 5, 4]]"
+      ],
+      [
+        "```python\ndef how_many_times(string: str, substring: str) -> int:\n    \"\"\" Find how many times a given substring can be found in the original string. Count overlaping cases.\n    >>> how_many_times('', 'a')\n    0\n    >>> how_many_times('aaa', 'a')\n    3\n    >>> how_many_times('aaaa', 'aa')\n    3\n    \"\"\"\n    count = 0\n    sub_len = len(substring)\n    for i in range(len(string) - sub_len + 1):\n        if string[i:i+sub_len] == substring:\n            count += 1\n    return count\n```",
+        "```python\ndef how_many_times(string: str, substring: str) -> int:\n    \"\"\" Find how many times a given substring can be found in the original string. Count overlaping cases.\n    >>> how_many_times('', 'a')\n    0\n    >>> how_many_times('aaa', 'a')\n    3\n    >>> how_many_times('aaaa', 'aa')\n    3\n    \"\"\"\n    if not substring:  # Handle empty substring case\n        return 0\n    count = 0\n    start = 0\n    while start < len(string):\n        pos = string.find(substring, start)\n        if pos != -1:\n            count += 1\n            start = pos + 1\n        else:\n            break\n    return count\n```\n[[5, 5, 5]]",
+        "```python\ndef how_many_times(string: str, substring: str) -> int:\n    \"\"\" Find how many times a given substring can be found in the original string. Count overlaping cases.\n    >>> how_many_times('', 'a')\n    0\n    >>> how_many_times('aaa', 'a')\n    3\n    >>> how_many_times('aaaa', 'aa')\n    3\n    \"\"\"\n    if not substring or len(substring) > len(string):\n        return 0\n    count = 0\n    for i in range(len(string) - len(substring) + 1):\n        if string[i:i+len(substring)] == substring:\n            count += 1\n    return count\n```\n[[4, 4, 4]]"
+      ],
+      [
+        "```python\ndef how_many_times(string: str, substring: str) -> int:\n    \"\"\" Find how many times a given substring can be found in the original string. Count overlaping cases.\n    >>> how_many_times('', 'a')\n    0\n    >>> how_many_times('aaa', 'a')\n    3\n    >>> how_many_times('aaaa', 'aa')\n    3\n    \"\"\"\n    count = 0\n    start = 0\n    while start < len(string):\n        pos = string.find(substring, start)\n        if pos != -1:\n            count += 1\n            start = pos + 1\n        else:\n            break\n    return count\n```",
+        "```python\ndef how_many_times(string: str, substring: str) -> int:\n    \"\"\" Find how many times a given substring can be found in the original string. Count overlaping cases.\n    >>> how_many_times('', 'a')\n    0\n    >>> how_many_times('aaa', 'a')\n    3\n    >>> how_many_times('aaaa', 'aa')\n    3\n    \"\"\"\n    if not substring:  # Handle empty substring case\n        return 0\n    count = 0\n    start = 0\n    while start <= len(string) - len(substring):  # Ensure we do not go out of bounds\n        pos = string.find(substring, start)\n        if pos != -1:\n            count += 1\n            start = pos + 1\n        else:\n            break\n    return count\n```\n[[4, 5, 4]]",
+        null
+      ],
+      [
+        null,
+        null,
+        null
+      ],
+      [
+        null,
+        null,
+        null
+      ],
+      [
+        null,
+        null,
+        null
+      ],
+      [
+        null,
+        null,
+        null
+      ]
+    ],
+    "actual_agent_nums": 4,
+    "actual_judge_nums": 4
+  },
+  "evalplus": {
+    "correct": true,
+    "base_status": "pass",
+    "plus_status": "pass",
+    "evalplus_version": "0.3.1",
+    "dataset_version": "v0.1.10",
+    "task_id": "HumanEval/18"
+  },
+  "latency_seconds": 185.86418477096595,
+  "usage": {
+    "input_tokens": 11761,
+    "cached_input_tokens": null,
+    "cache_write_input_tokens": null,
+    "output_tokens": 3967,
+    "reasoning_tokens": null,
+    "total_tokens": 15728,
+    "response_models": "Qwen/Qwen2.5-32B-Instruct",
+    "api_input_cost_usd": 0.0,
+    "api_cached_input_cost_usd": 0.0,
+    "api_cache_write_cost_usd": 0.0,
+    "api_output_cost_usd": 0.0,
+    "api_cost_usd": 0,
+    "llm_calls": 17,
+    "failed_llm_calls": 0,
+    "http_attempts": 17,
+    "pricing_missing_calls": 0,
+    "p50_latency_ms": 8016.487,
+    "p95_latency_ms": 18097.586
+  },
+  "actual_agent_nums": 4
+}

@@ -1,0 +1,135 @@
+{
+  "method": "dylan",
+  "dataset": "humaneval_plus",
+  "index": 1,
+  "correct": false,
+  "status": "completed",
+  "prediction": "\n    open_brackets = 0\n    has_nested = False\n\n    for char in string:\n        if char == '[':\n            open_brackets += 1\n        elif char == ']':\n            if open_brackets > 1:\n                has_nested = True\n            if open_brackets > 0:\n                open_brackets -= 1\n            else:\n                # This means there's an unmatched closing bracket\n                return False\n\n    # If there are any unclosed opening brackets or no nesting was found, return False\n    return has_nested and open_brackets == 0",
+  "metadata": {
+    "agent_roles": [
+      "PythonAssistant",
+      "AlgorithmDeveloper",
+      "ComputerScientist",
+      "Programmer"
+    ],
+    "judge_roles": [
+      "Passer",
+      "Tester",
+      "Reflector",
+      "Ranker"
+    ],
+    "role_source": "code/HumanEval/exp_human_eval.sh",
+    "native_pipeline": "CoLLMLP",
+    "importance": [
+      0.21428571428571427,
+      0.30357142857142855,
+      0.30357142857142855,
+      0.17857142857142855,
+      0.25,
+      0.25,
+      0.25,
+      0.25,
+      0,
+      0.3333333333333333,
+      0.3333333333333333,
+      0.3333333333333333,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "generated_tests": [
+      "assert is_nested('[[[]]][][[[]]][]') == True, \"Multiple nested sections with extra pairs\"",
+      "assert is_nested('[[[]]][][[[]]][][[[]]][][[[]]][]') == True, \"Multiple deeply nested sections with extra pairs\"",
+      "assert is_nested('[[[]]][][[[]]][][[[]]][]') == True, \"Multiple deeply nested sections with extra pairs\"",
+      "assert is_nested('[[[]]]') == True, \"Multiple nested levels\"",
+      "assert is_nested('[[[]]][][[[]]]') == True, \"Multiple nested sections\"",
+      "assert is_nested('[][]') == False, \"Two separate pairs\"",
+      "assert is_nested('[[[]]][][[[]]][][[[]]][][[[]]]') == True, \"Multiple deeply nested sections with extra pairs\"",
+      "assert is_nested('[[[]]][][[[]]][][[[]]][][[[]]][][[[]]][]') == True, \"Multiple deeply nested sections with extra pairs\"",
+      "assert is_nested('[[[]]][]') == True, \"Nested with extra pairs\"",
+      "assert is_nested('[]') == False, \"Single pair\""
+    ],
+    "response_count": 10,
+    "prompt_tokens": 7516,
+    "completion_tokens": 3227,
+    "completions": [
+      [
+        "```python\ndef is_nested(string: str) -> bool:\n    \"\"\"\n    Create a function that takes a string as input which contains only square brackets.\n    The function should return True if and only if there is a valid subsequence of brackets \n    where at least one bracket in the subsequence is nested.\n\n    >>> is_nested('[[]]')\n    True\n    >>> is_nested('[]]]]]]][[[[[]')\n    False\n    >>> is_nested('[][]')\n    False\n    >>> is_nested('[]')\n    False\n    >>> is_nested('[[][]]')\n    True\n    >>> is_nested('[[]][[')\n    True\n    \"\"\"\n    stack = []\n    for char in string:\n        if char == '[':\n            stack.append(char)\n        elif char == ']' and stack:\n            stack.pop()\n            if stack and stack[-1] == '[':\n                return True\n    return False\n```",
+        null,
+        null
+      ],
+      [
+        "```python\ndef is_nested(string: str) -> bool:\n    \"\"\"\n    Create a function that takes a string as input which contains only square brackets.\n    The function should return True if and only if there is a valid subsequence of brackets \n    where at least one bracket in the subsequence is nested.\n\n    >>> is_nested('[[]]')\n    True\n    >>> is_nested('[]]]]]]][[[[[]')\n    False\n    >>> is_nested('[][]')\n    False\n    >>> is_nested('[]')\n    False\n    >>> is_nested('[[][]]')\n    True\n    >>> is_nested('[[]][[')\n    True\n    \"\"\"\n    open_brackets = 0\n    has_nested = False\n\n    for char in string:\n        if char == '[':\n            open_brackets += 1\n        elif char == ']':\n            if open_brackets > 1:\n                has_nested = True\n            if open_brackets > 0:\n                open_brackets -= 1\n            else:\n                # This means there's an unmatched closing bracket\n                return False\n\n    # If there are any unclosed opening brackets or no nesting was found, return False\n    return has_nested and open_brackets == 0\n```",
+        "```python\ndef is_nested(string: str) -> bool:\n    \"\"\"\n    Create a function that takes a string as input which contains only square brackets.\n    The function should return True if and only if there is a valid subsequence of brackets \n    where at least one bracket in the subsequence is nested.\n\n    >>> is_nested('[[]]')\n    True\n    >>> is_nested('[]]]]]]][[[[[]')\n    False\n    >>> is_nested('[][]')\n    False\n    >>> is_nested('[]')\n    False\n    >>> is_nested('[[][]]')\n    True\n    >>> is_nested('[[]][[')\n    True\n    \"\"\"\n    open_brackets = 0\n    has_nested = False\n\n    for char in string:\n        if char == '[':\n            open_brackets += 1\n        elif char == ']':\n            if open_brackets > 1:\n                has_nested = True\n            if open_brackets > 0:\n                open_brackets -= 1\n            else:\n                # This means there's an unmatched closing bracket\n                return False\n\n    # Ensure all brackets are matched and there is at least one nested structure\n    return has_nested and open_brackets == 0\n```\n# Scores: [4, 5, 5]",
+        null
+      ],
+      [
+        "```python\ndef is_nested(string: str) -> bool:\n    \"\"\"\n    Create a function that takes a string as input which contains only square brackets.\n    The function should return True if and only if there is a valid subsequence of brackets \n    where at least one bracket in the subsequence is nested.\n\n    >>> is_nested('[[]]')\n    True\n    >>> is_nested('[]]]]]]][[[[[]')\n    False\n    >>> is_nested('[][]')\n    False\n    >>> is_nested('[]')\n    False\n    >>> is_nested('[[][]]')\n    True\n    >>> is_nested('[[]][[')\n    True\n    \"\"\"\n    open_brackets = 0\n    has_nested = False\n\n    for char in string:\n        if char == '[':\n            open_brackets += 1\n        elif char == ']':\n            if open_brackets > 1:\n                has_nested = True\n            if open_brackets > 0:\n                open_brackets -= 1\n            else:\n                # This means there's an unmatched closing bracket\n                return False\n\n    # If there are any unclosed opening brackets or no nesting was found, return False\n    return has_nested and open_brackets == 0\n```",
+        "```python\ndef is_nested(string: str) -> bool:\n    \"\"\"\n    Create a function that takes a string as input which contains only square brackets.\n    The function should return True if and only if there is a valid subsequence of brackets \n    where at least one bracket in the subsequence is nested.\n\n    >>> is_nested('[[]]')\n    True\n    >>> is_nested('[]]]]]]][[[[[]')\n    False\n    >>> is_nested('[][]')\n    False\n    >>> is_nested('[]')\n    False\n    >>> is_nested('[[][]]')\n    True\n    >>> is_nested('[[]][[')\n    True\n    \"\"\"\n    open_brackets = 0\n    has_nested = False\n\n    for char in string:\n        if char == '[':\n            open_brackets += 1\n        elif char == ']':\n            if open_brackets > 1:\n                has_nested = True\n            if open_brackets > 0:\n                open_brackets -= 1\n            else:\n                # This means there's an unmatched closing bracket\n                return False\n\n    # Ensure all brackets are matched and there is at least one nested structure\n    return has_nested and open_brackets == 0\n```\n# Scores: [4, 4, 4]",
+        null
+      ],
+      [
+        "```python\ndef is_nested(string: str) -> bool:\n    \"\"\"\n    Create a function that takes a string as input which contains only square brackets.\n    The function should return True if and only if there is a valid subsequence of brackets \n    where at least one bracket in the subsequence is nested.\n\n    >>> is_nested('[[]]')\n    True\n    >>> is_nested('[]]]]]]][[[[[]')\n    False\n    >>> is_nested('[][]')\n    False\n    >>> is_nested('[]')\n    False\n    >>> is_nested('[[][]]')\n    True\n    >>> is_nested('[[]][[')\n    True\n    \"\"\"\n    open_brackets = 0\n    nested_found = False\n\n    for char in string:\n        if char == '[':\n            open_brackets += 1\n        elif char == ']':\n            if open_brackets > 1:\n                nested_found = True\n            if open_brackets > 0:\n                open_brackets -= 1\n            else:\n                # This means there's an unmatched closing bracket\n                return False\n\n    return nested_found and open_brackets == 0\n```",
+        "```python\ndef is_nested(string: str) -> bool:\n    \"\"\"\n    Create a function that takes a string as input which contains only square brackets.\n    The function should return True if and only if there is a valid subsequence of brackets \n    where at least one bracket in the subsequence is nested.\n\n    >>> is_nested('[[]]')\n    True\n    >>> is_nested('[]]]]]]][[[[[]')\n    False\n    >>> is_nested('[][]')\n    False\n    >>> is_nested('[]')\n    False\n    >>> is_nested('[[][]]')\n    True\n    >>> is_nested('[[]][[')\n    True\n    \"\"\"\n    open_brackets = 0\n    has_nested = False\n\n    for char in string:\n        if char == '[':\n            open_brackets += 1\n        elif char == ']':\n            if open_brackets > 1:\n                has_nested = True\n            if open_brackets > 0:\n                open_brackets -= 1\n            else:\n                # This means there's an unmatched closing bracket\n                return False\n\n    # Ensure all brackets are matched and there is at least one nested structure\n    return has_nested and open_brackets == 0\n```\n# Scores: [[4, 5, 4]]\n```python\n\ndef is_nested(string: str) -> bool:\n    \"\"\"\n    Create a function that takes a string as input which contains only square brackets.\n    The function should return True if and only if there is a valid subsequence of brackets \n    where at least one bracket in the subsequence is nested.\n\n    >>> is_nested('[[]]')\n    True\n    >>> is_nested('[]]]]]]][[[[[]')\n    False\n    >>> is_nested('[][]')\n    False\n    >>> is_nested('[]')\n    False\n    >>> is_nested('[[][]]')\n    True\n    >>> is_nested('[[]][[')\n    True\n    \"\"\"\n    open_brackets = 0\n    has_nested = False\n\n    for char in string:\n        if char == '[':\n            open_brackets += 1\n        elif char == ']':\n            if open_brackets > 1:\n                has_nested = True\n            if open_brackets > 0:\n                open_brackets -= 1\n            else:\n                # This means there's an unmatched closing bracket\n                return False\n\n    # Ensure all brackets are matched and there is at least one nested structure\n    return has_nested and open_brackets",
+        null
+      ],
+      [
+        null,
+        null,
+        null
+      ],
+      [
+        null,
+        null,
+        null
+      ],
+      [
+        null,
+        null,
+        null
+      ],
+      [
+        null,
+        null,
+        null
+      ]
+    ],
+    "actual_agent_nums": 4,
+    "actual_judge_nums": 4
+  },
+  "evalplus": {
+    "correct": false,
+    "base_status": "fail",
+    "plus_status": "fail",
+    "evalplus_version": "0.3.1",
+    "dataset_version": "v0.1.10",
+    "task_id": "HumanEval/132"
+  },
+  "latency_seconds": 145.6870841810014,
+  "usage": {
+    "input_tokens": 7516,
+    "cached_input_tokens": null,
+    "cache_write_input_tokens": null,
+    "output_tokens": 3227,
+    "reasoning_tokens": null,
+    "total_tokens": 10743,
+    "response_models": "Qwen/Qwen2.5-32B-Instruct",
+    "api_input_cost_usd": 0.0,
+    "api_cached_input_cost_usd": 0.0,
+    "api_cache_write_cost_usd": 0.0,
+    "api_output_cost_usd": 0.0,
+    "api_cost_usd": 0,
+    "llm_calls": 10,
+    "failed_llm_calls": 0,
+    "http_attempts": 10,
+    "pricing_missing_calls": 0,
+    "p50_latency_ms": 11764.267,
+    "p95_latency_ms": 22668.547
+  },
+  "actual_agent_nums": 4
+}

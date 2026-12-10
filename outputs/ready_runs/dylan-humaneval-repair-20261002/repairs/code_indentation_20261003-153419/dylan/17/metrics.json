@@ -1,0 +1,133 @@
+{
+  "method": "dylan",
+  "dataset": "humaneval_plus",
+  "index": 17,
+  "correct": false,
+  "status": "completed",
+  "prediction": "from typing import List\n    \"\"\"\n    Write a function which sorts the given list of integers\n    in ascending order according to the sum of their digits.\n    Note: if there are several items with similar sum of their digits,\n    order them based on their index in original list.\n\n    For example:\n    >>> order_by_points([1, 11, -1, -11, -12])\n    [-1, -11, 1, -12, 11]\n    >>> order_by_points([])\n    []\n    \"\"\"\n    def digit_sum(n: int) -> int:\n        return sum(int(digit) for digit in str(abs(n)))\n\n    # Sort the numbers first by their digit sum, then by their original index\n    return sorted(nums, key=lambda x: (digit_sum(x), nums.index(x)))",
+  "metadata": {
+    "agent_roles": [
+      "PythonAssistant",
+      "AlgorithmDeveloper",
+      "ComputerScientist",
+      "Programmer"
+    ],
+    "judge_roles": [
+      "Passer",
+      "Tester",
+      "Reflector",
+      "Ranker"
+    ],
+    "role_source": "code/HumanEval/exp_human_eval.sh",
+    "native_pipeline": "CoLLMLP",
+    "importance": [
+      0.17619485294117648,
+      0.17619485294117648,
+      0.3238051470588235,
+      0.3238051470588235,
+      0.29644607843137255,
+      0.26519607843137255,
+      0.25049019607843137,
+      0.18786764705882353,
+      0.25,
+      0.25,
+      0.25,
+      0.25,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "generated_tests": [
+      "assert order_by_points([]) == []",
+      "assert order_by_points([12, 11, 2, 3, 10]) == [10, 2, 11, 3, 12]",
+      "assert order_by_points([1, 11, -1, -11, -12]) == [-1, -11, 1, -12, 11]",
+      "assert order_by_points([-12, -11, -2, -3, -10]) == [-10, -2, -11, -3, -12]",
+      "assert order_by_points([123]) == [123]",
+      "assert order_by_points([1, -11, 11, -1, -12, 12]) == [-1, -11, 1, 11, -12, 12]",
+      "assert order_by_points([11, 11, 22, 22, 33]) == [11, 11, 22, 22, 33]",
+      "assert order_by_points([0, 1, 10, -1, -10]) == [0, -1, 1, -10, 10]"
+    ],
+    "response_count": 11,
+    "prompt_tokens": 11848,
+    "completion_tokens": 3167,
+    "completions": [
+      [
+        "```python\nfrom typing import List\n\ndef order_by_points(nums: List[int]) -> List[int]:\n    \"\"\"\n    Write a function which sorts the given list of integers\n    in ascending order according to the sum of their digits.\n    Note: if there are several items with similar sum of their digits,\n    order them based on their index in original list.\n\n    For example:\n    >>> order_by_points([1, 11, -1, -11, -12])\n    [-1, -11, 1, -12, 11]\n    >>> order_by_points([])\n    []\n    \"\"\"\n    def digit_sum(n: int) -> int:\n        return sum(int(digit) for digit in str(abs(n)))\n\n    # Sort the numbers first by their digit sum, then by their original index\n    return sorted(nums, key=lambda x: (digit_sum(x), nums.index(x)))\n```",
+        "```python\nfrom typing import List\n\ndef order_by_points(nums: List[int]) -> List[int]:\n    \"\"\"\n    Write a function which sorts the given list of integers\n    in ascending order according to the sum of their digits.\n    Note: if there are several items with similar sum of their digits,\n    order them based on their index in original list.\n\n    For example:\n    >>> order_by_points([1, 11, -1, -11, -12])\n    [-1, -11, 1, -12, 11]\n    >>> order_by_points([])\n    []\n    \"\"\"\n    def digit_sum(n: int) -> int:\n        return sum(int(digit) for digit in str(abs(n)))\n\n    # Pair each number with its index and digit sum\n    indexed_nums = [(num, idx, digit_sum(num)) for idx, num in enumerate(nums)]\n    \n    # Sort by digit sum, then by original index\n    sorted_nums = sorted(indexed_nums, key=lambda x: (x[2], x[1]))\n    \n    # Extract the numbers from the sorted pairs\n    result = [num for num, idx, ds in sorted_nums]\n    return result\n```\n[[4, 5, 4]]",
+        null
+      ],
+      [
+        "```python\nfrom typing import List\n\ndef order_by_points(nums: List[int]) -> List[int]:\n    \"\"\"\n    Write a function which sorts the given list of integers\n    in ascending order according to the sum of their digits.\n    Note: if there are several items with similar sum of their digits,\n    order them based on their index in original list.\n\n    For example:\n    >>> order_by_points([1, 11, -1, -11, -12])\n    [-1, -11, 1, -12, 11]\n    >>> order_by_points([])\n    []\n    \"\"\"\n    def digit_sum(n: int) -> int:\n        return sum(int(digit) for digit in str(abs(n)))\n\n    # Sort the numbers first by their digit sum, then by their original index\n    return sorted(nums, key=lambda x: (digit_sum(x), nums.index(x)))\n```",
+        "```python\nfrom typing import List\n\ndef order_by_points(nums: List[int]) -> List[int]:\n    \"\"\"\n    Write a function which sorts the given list of integers\n    in ascending order according to the sum of their digits.\n    Note: if there are several items with similar sum of their digits,\n    order them based on their index in original list.\n\n    For example:\n    >>> order_by_points([1, 11, -1, -11, -12])\n    [-1, -11, 1, -12, 11]\n    >>> order_by_points([])\n    []\n    \"\"\"\n    def digit_sum(n: int) -> int:\n        return sum(int(digit) for digit in str(abs(n)))\n\n    # Pair each number with its index and digit sum\n    indexed_nums = [(num, idx, digit_sum(num)) for idx, num in enumerate(nums)]\n    \n    # Sort by digit sum, then by original index\n    sorted_nums = sorted(indexed_nums, key=lambda x: (x[2], x[1]))\n    \n    # Extract the numbers from the sorted pairs\n    result = [num for num, idx, ds in sorted_nums]\n    return result\n```\n[[4, 5, 5]]",
+        null
+      ],
+      [
+        "```python\nfrom typing import List\n\ndef order_by_points(nums: List[int]) -> List[int]:\n    \"\"\"\n    Write a function which sorts the given list of integers\n    in ascending order according to the sum of their digits.\n    Note: if there are several items with similar sum of their digits,\n    order them based on their index in original list.\n\n    For example:\n    >>> order_by_points([1, 11, -1, -11, -12])\n    [-1, -11, 1, -12, 11]\n    >>> order_by_points([])\n    []\n    \"\"\"\n    def digit_sum(n: int) -> int:\n        return sum(int(digit) for digit in str(abs(n)))\n\n    # Pair each number with its index and digit sum\n    indexed_nums = [(num, idx, digit_sum(num)) for idx, num in enumerate(nums)]\n    \n    # Sort by digit sum, then by original index\n    sorted_nums = sorted(indexed_nums, key=lambda x: (x[2], x[1]))\n    \n    # Extract the numbers from the sorted pairs\n    result = [num for num, idx, ds in sorted_nums]\n    return result\n```",
+        "```python\nfrom typing import List\n\ndef order_by_points(nums: List[int]) -> List[int]:\n    \"\"\"\n    Write a function which sorts the given list of integers\n    in ascending order according to the sum of their digits.\n    Note: if there are several items with similar sum of their digits,\n    order them based on their index in original list.\n\n    For example:\n    >>> order_by_points([1, 11, -1, -11, -12])\n    [-1, -11, 1, -12, 11]\n    >>> order_by_points([])\n    []\n    \"\"\"\n    def digit_sum(n: int) -> int:\n        return sum(int(digit) for digit in str(abs(n)))\n\n    # Pair each number with its index and digit sum\n    indexed_nums = [(num, idx, digit_sum(num)) for idx, num in enumerate(nums)]\n    \n    # Sort by digit sum, then by original index\n    sorted_nums = sorted(indexed_nums, key=lambda x: (x[2], x[1]))\n    \n    # Extract the numbers from the sorted pairs\n    result = [num for num, idx, ds in sorted_nums]\n    return result\n```\n[[4, 4, 4]]",
+        null
+      ],
+      [
+        "```python\nfrom typing import List\n\ndef order_by_points(nums: List[int]) -> List[int]:\n    \"\"\"\n    Write a function which sorts the given list of integers\n    in ascending order according to the sum of their digits.\n    Note: if there are several items with similar sum of their digits,\n    order them based on their index in original list.\n\n    For example:\n    >>> order_by_points([1, 11, -1, -11, -12])\n    [-1, -11, 1, -12, 11]\n    >>> order_by_points([])\n    []\n    \"\"\"\n    def digit_sum(n):\n        return sum(int(d) for d in str(abs(n)))\n\n    # Pair each number with its index and digit sum\n    indexed_nums = [(num, idx, digit_sum(num)) for idx, num in enumerate(nums)]\n    # Sort by digit sum, then by original index\n    sorted_nums = sorted(indexed_nums, key=lambda x: (x[2], x[1]))\n    # Extract the numbers from the sorted pairs\n    return [num for num, idx, _ in sorted_nums]\n```",
+        "```python\nfrom typing import List\n\ndef order_by_points(nums: List[int]) -> List[int]:\n    \"\"\"\n    Write a function which sorts the given list of integers\n    in ascending order according to the sum of their digits.\n    Note: if there are several items with similar sum of their digits,\n    order them based on their index in original list.\n\n    For example:\n    >>> order_by_points([1, 11, -1, -11, -12])\n    [-1, -11, 1, -12, 11]\n    >>> order_by_points([])\n    []\n    \"\"\"\n    def digit_sum(n: int) -> int:\n        return sum(int(digit) for digit in str(abs(n)))\n\n    # Pair each number with its index and digit sum\n    indexed_nums = [(num, idx, digit_sum(num)) for idx, num in enumerate(nums)]\n    \n    # Sort by digit sum, then by original index\n    sorted_nums = sorted(indexed_nums, key=lambda x: (x[2], x[1]))\n    \n    # Extract the numbers from the sorted pairs\n    result = [num for num, idx, ds in sorted_nums]\n    return result\n```\n[[4, 5, 4]]\n```python\n\n# The unit tests were very helpful in identifying specific cases where the implementation failed.\n# The syntax checker confirmed that the code was syntactically correct.\n# The reflector provided insights into the correctness and efficiency of the implementation but did not highlight the need for maintaining the original order for items with the same digit sum explicitly.\n```",
+        null
+      ],
+      [
+        null,
+        null,
+        null
+      ],
+      [
+        null,
+        null,
+        null
+      ],
+      [
+        null,
+        null,
+        null
+      ],
+      [
+        null,
+        null,
+        null
+      ]
+    ],
+    "actual_agent_nums": 4,
+    "actual_judge_nums": 4
+  },
+  "evalplus": {
+    "correct": false,
+    "base_status": "fail",
+    "plus_status": "fail",
+    "evalplus_version": "0.3.1",
+    "dataset_version": "v0.1.10",
+    "task_id": "HumanEval/145"
+  },
+  "latency_seconds": 150.23977717990056,
+  "usage": {
+    "input_tokens": 11848,
+    "cached_input_tokens": null,
+    "cache_write_input_tokens": null,
+    "output_tokens": 3167,
+    "reasoning_tokens": null,
+    "total_tokens": 15015,
+    "response_models": "Qwen/Qwen2.5-32B-Instruct",
+    "api_input_cost_usd": 0.0,
+    "api_cached_input_cost_usd": 0.0,
+    "api_cache_write_cost_usd": 0.0,
+    "api_output_cost_usd": 0.0,
+    "api_cost_usd": 0,
+    "llm_calls": 11,
+    "failed_llm_calls": 0,
+    "http_attempts": 11,
+    "pricing_missing_calls": 0,
+    "p50_latency_ms": 12174.81,
+    "p95_latency_ms": 18313.95
+  },
+  "actual_agent_nums": 4
+}

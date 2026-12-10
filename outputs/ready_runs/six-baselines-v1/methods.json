@@ -1,0 +1,215 @@
+{
+  "schema_version": 1,
+  "protocol": {
+    "model": "Qwen/Qwen2.5-32B-Instruct",
+    "snapshot": "5ede1c97bbab6ce5cda5812749b4c0bdf79b18dd",
+    "temperature": 0,
+    "top_p": 1,
+    "max_tokens": 512,
+    "agents": 4,
+    "rounds": 3,
+    "seed": 42,
+    "embedding_model": "/data/users/zjj/tracer/models/all-MiniLM-L6-v2",
+    "failure_denominator": "all planned sample IDs",
+    "hotpotqa_scorer": "official_answer_EM_F1",
+    "humaneval_scorer": "EvalPlus pass@1 base AND plus",
+    "moc_summary": "Qwen summarizer substitution approved by user",
+    "context_window": 16384,
+    "tensor_parallel_size": 4
+  },
+  "methods": {
+    "agp": {
+      "checkpoint": "AGP/model_general_reasoning.pth",
+      "optimized_spatial": true,
+      "datasets": {
+        "gsm8k": {
+          "checkpoint": "AGP/model_math_reasoning.pth"
+        },
+        "math500": {
+          "checkpoint": "AGP/model_math_reasoning.pth"
+        },
+        "humaneval_plus": {
+          "checkpoint": "AGP/model_coding.pth"
+        }
+      }
+    },
+    "moc": {
+      "topology": "Random",
+      "edge_density": 0.7,
+      "random_dag_seed": 42,
+      "neighbor_hops": 2,
+      "use_neighbor_summary": true,
+      "summary_config": "/data/users/zjj/tracer/experiments/outputs/ready_runs/six-baselines-v1/summary_llm.json",
+      "ism_r": 1.0,
+      "ism_epsilon": 0.01,
+      "ism_kppa": 45,
+      "summary_model": "Qwen/Qwen2.5-32B-Instruct",
+      "summary_note": "Qwen substitution approved; use official seven-agent pool so ISM can actually compress at hops=2,r=1. Four agents have at most three neighbors and never reach the merge threshold.",
+      "agent_nums": 7,
+      "summary_substitution": true,
+      "official_summary_model": "gemma2:9b"
+    },
+    "agentprune": {
+      "checkpoint": "/data/users/zjj/tracer/experiments/outputs/controllers/ready/agentprune/{dataset}.pt",
+      "optimized_spatial": true,
+      "optimized_temporal": true,
+      "lr": 0.1,
+      "num_iterations": 10,
+      "batch_size": 4,
+      "imp_per_iterations": 5,
+      "pruning_rate": 0.25,
+      "training_manifest": null,
+      "datasets": {
+        "mmlu": {
+          "training_manifest": "outputs/manifests/ready/mmlu.json"
+        },
+        "mmlu_pro": {
+          "training_manifest": "outputs/manifests/ready/mmlu_pro.json"
+        },
+        "gsm8k": {
+          "training_manifest": "outputs/manifests/ready/gsm8k.json"
+        },
+        "math500": {
+          "training_manifest": "outputs/manifests/ready/math500.json"
+        },
+        "hotpotqa": {
+          "training_manifest": "outputs/manifests/ready/hotpotqa.json"
+        },
+        "humaneval_plus": {
+          "training_manifest": "outputs/manifests/ready/humaneval_plus.json"
+        }
+      }
+    },
+    "gdesigner": {
+      "checkpoint": "/data/users/zjj/tracer/experiments/outputs/controllers/ready/gdesigner/{dataset}.pt",
+      "optimized_spatial": true,
+      "optimized_temporal": false,
+      "lr": 0.1,
+      "num_iterations": 10,
+      "batch_size": 4,
+      "training_manifest": null,
+      "optimizer_parameters": [
+        "gcn"
+      ],
+      "save_parameters": [
+        "gcn",
+        "mlp"
+      ],
+      "datasets": {
+        "mmlu": {
+          "training_manifest": "outputs/manifests/ready/mmlu.json"
+        },
+        "mmlu_pro": {
+          "training_manifest": "outputs/manifests/ready/mmlu_pro.json"
+        },
+        "gsm8k": {
+          "training_manifest": "outputs/manifests/ready/gsm8k.json"
+        },
+        "math500": {
+          "training_manifest": "outputs/manifests/ready/math500.json"
+        },
+        "hotpotqa": {
+          "training_manifest": "outputs/manifests/ready/hotpotqa.json"
+        },
+        "humaneval_plus": {
+          "training_manifest": "outputs/manifests/ready/humaneval_plus.json"
+        }
+      }
+    },
+    "dala": {
+      "checkpoint": "/data/users/zjj/tracer/experiments/outputs/controllers/ready/dala/{dataset}.pt",
+      "lr": 0.01,
+      "num_iterations": 10,
+      "batch_size": 4,
+      "training_manifest": null,
+      "mechanism": "second_price",
+      "top_k": 1,
+      "budget": 1024,
+      "alpha_training": "lognormal_REINFORCE_repaired",
+      "exploration_std": 0.1,
+      "datasets": {
+        "mmlu": {
+          "training_manifest": "outputs/manifests/ready/mmlu.json"
+        },
+        "mmlu_pro": {
+          "training_manifest": "outputs/manifests/ready/mmlu_pro.json"
+        },
+        "gsm8k": {
+          "training_manifest": "outputs/manifests/ready/gsm8k.json"
+        },
+        "math500": {
+          "training_manifest": "outputs/manifests/ready/math500.json"
+        },
+        "hotpotqa": {
+          "training_manifest": "outputs/manifests/ready/hotpotqa.json"
+        },
+        "humaneval_plus": {
+          "training_manifest": "outputs/manifests/ready/humaneval_plus.json"
+        }
+      }
+    },
+    "dylan": {
+      "roles": [
+        "Assistant",
+        "Assistant",
+        "Assistant",
+        "Assistant"
+      ],
+      "role_source": "Official MATH CoT uses four homogeneous contexts; demo math adaptation retained.",
+      "datasets": {
+        "mmlu": {
+          "roles": [
+            "Economist",
+            "Doctor",
+            "Lawyer",
+            "Mathematician",
+            "Psychologist",
+            "Programmer",
+            "Historian"
+          ],
+          "role_source": "code/MMLU/exp_mmlu.sh full seven-role pool; importance selection retained"
+        },
+        "mmlu_pro": {
+          "roles": [
+            "Economist",
+            "Doctor",
+            "Lawyer",
+            "Mathematician",
+            "Psychologist",
+            "Programmer",
+            "Historian"
+          ],
+          "role_source": "MMLU seven-role pool transferred to MMLU-Pro (extension)"
+        },
+        "hotpotqa": {
+          "roles": [
+            "Economist",
+            "Doctor",
+            "Lawyer",
+            "Mathematician",
+            "Psychologist",
+            "Programmer",
+            "Historian"
+          ],
+          "role_source": "MMLU pool transferred to HotpotQA (extension)"
+        },
+        "humaneval_plus": {
+          "roles": [
+            "PythonAssistant",
+            "AlgorithmDeveloper",
+            "ComputerScientist",
+            "Programmer"
+          ],
+          "judges": [
+            "Passer",
+            "Tester",
+            "Reflector",
+            "Ranker"
+          ],
+          "role_source": "code/HumanEval/exp_human_eval.sh",
+          "native_code_pipeline": true
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,743 @@
+diff --git a/AGP/agents/__init__.py b/AGP/agents/__init__.py
+index 4481ea8..6dbb145 100644
+--- a/AGP/agents/__init__.py
++++ b/AGP/agents/__init__.py
+@@ -1,17 +1,11 @@
+-from AGP.agents.analyze_agent import AnalyzeAgent
+-from AGP.agents.code_writing import CodeWriting
+-from AGP.agents.math_solver import MathSolver
+-from AGP.agents.adversarial_agent import AdverarialAgent
+-from AGP.agents.final_decision import FinalRefer,FinalDirect,FinalWriteCode,FinalMajorVote
++"""Agent package.
++
++Agent modules are imported explicitly by entrypoints before graph construction.
++Keeping this package initializer light avoids pulling optional dependencies
++such as wikipedia/search tools when they are not needed.
++"""
++
+ from AGP.agents.agent_registry import AgentRegistry
+ 
+-__all__ =  ['AnalyzeAgent',
+-            'CodeWriting',
+-            'MathSolver',
+-            'AdverarialAgent',
+-            'FinalRefer',
+-            'FinalDirect',
+-            'FinalWriteCode',
+-            'FinalMajorVote',
+-            'AgentRegistry',
+-           ]
++__all__ = ["AgentRegistry"]
++
+diff --git a/AGP/agents/__pycache__/__init__.cpython-310.pyc b/AGP/agents/__pycache__/__init__.cpython-310.pyc
+index 677fbbc..88cbe21 100644
+Binary files a/AGP/agents/__pycache__/__init__.cpython-310.pyc and b/AGP/agents/__pycache__/__init__.cpython-310.pyc differ
+diff --git a/AGP/agents/__pycache__/agent_registry.cpython-310.pyc b/AGP/agents/__pycache__/agent_registry.cpython-310.pyc
+index 70fb526..0452aba 100644
+Binary files a/AGP/agents/__pycache__/agent_registry.cpython-310.pyc and b/AGP/agents/__pycache__/agent_registry.cpython-310.pyc differ
+diff --git a/AGP/agents/__pycache__/analyze_agent.cpython-310.pyc b/AGP/agents/__pycache__/analyze_agent.cpython-310.pyc
+index 36f47a1..5f50b90 100644
+Binary files a/AGP/agents/__pycache__/analyze_agent.cpython-310.pyc and b/AGP/agents/__pycache__/analyze_agent.cpython-310.pyc differ
+diff --git a/AGP/agents/__pycache__/code_writing.cpython-310.pyc b/AGP/agents/__pycache__/code_writing.cpython-310.pyc
+index 0fba8f6..3e44b4f 100644
+Binary files a/AGP/agents/__pycache__/code_writing.cpython-310.pyc and b/AGP/agents/__pycache__/code_writing.cpython-310.pyc differ
+diff --git a/AGP/agents/__pycache__/final_decision.cpython-310.pyc b/AGP/agents/__pycache__/final_decision.cpython-310.pyc
+index 3a55cd7..4018b78 100644
+Binary files a/AGP/agents/__pycache__/final_decision.cpython-310.pyc and b/AGP/agents/__pycache__/final_decision.cpython-310.pyc differ
+diff --git a/AGP/agents/__pycache__/math_solver.cpython-310.pyc b/AGP/agents/__pycache__/math_solver.cpython-310.pyc
+index 2df68d7..a36786c 100644
+Binary files a/AGP/agents/__pycache__/math_solver.cpython-310.pyc and b/AGP/agents/__pycache__/math_solver.cpython-310.pyc differ
+diff --git a/AGP/agents/agent_registry.py b/AGP/agents/agent_registry.py
+index d98b60c..7eba4d0 100644
+--- a/AGP/agents/agent_registry.py
++++ b/AGP/agents/agent_registry.py
+@@ -1,24 +1,24 @@
+-from typing import Type
+-from class_registry import ClassRegistry
+-
+-from AGP.graph import Node
++from typing import Any, Type
+ 
+ 
+ class AgentRegistry:
+-    registry = ClassRegistry()
++    registry = {}
+ 
+     @classmethod
+-    def register(cls, *args, **kwargs):
+-        return cls.registry.register(*args, **kwargs)
++    def register(cls, name: str):
++        def decorator(agent_cls):
++            cls.registry[name] = agent_cls
++            return agent_cls
++        return decorator
+     
+     @classmethod
+     def keys(cls):
+         return cls.registry.keys()
+ 
+     @classmethod
+-    def get(cls, name: str, *args, **kwargs) -> Node:
+-        return cls.registry.get(name, *args, **kwargs)
++    def get(cls, name: str, *args, **kwargs) -> Any:
++        return cls.registry[name](*args, **kwargs)
+ 
+     @classmethod
+     def get_class(cls, name: str) -> Type:
+-        return cls.registry.get_class(name)
++        return cls.registry[name]
+diff --git a/AGP/gnn/__pycache__/gcn.cpython-310.pyc b/AGP/gnn/__pycache__/gcn.cpython-310.pyc
+index 047811b..aac497f 100644
+Binary files a/AGP/gnn/__pycache__/gcn.cpython-310.pyc and b/AGP/gnn/__pycache__/gcn.cpython-310.pyc differ
+diff --git a/AGP/graph/__pycache__/__init__.cpython-310.pyc b/AGP/graph/__pycache__/__init__.cpython-310.pyc
+index 9e3bfdb..0e0c039 100644
+Binary files a/AGP/graph/__pycache__/__init__.cpython-310.pyc and b/AGP/graph/__pycache__/__init__.cpython-310.pyc differ
+diff --git a/AGP/graph/__pycache__/graph.cpython-310.pyc b/AGP/graph/__pycache__/graph.cpython-310.pyc
+index 55ac078..2520a71 100644
+Binary files a/AGP/graph/__pycache__/graph.cpython-310.pyc and b/AGP/graph/__pycache__/graph.cpython-310.pyc differ
+diff --git a/AGP/graph/__pycache__/node.cpython-310.pyc b/AGP/graph/__pycache__/node.cpython-310.pyc
+index fab20ae..53bd4bf 100644
+Binary files a/AGP/graph/__pycache__/node.cpython-310.pyc and b/AGP/graph/__pycache__/node.cpython-310.pyc differ
+diff --git a/AGP/graph/graph.py b/AGP/graph/graph.py
+index 7e9ff28..1f5ac2a 100644
+--- a/AGP/graph/graph.py
++++ b/AGP/graph/graph.py
+@@ -1,4 +1,4 @@
+-import shortuuid
++import uuid
+ from typing import Any, List, Optional, Dict, Tuple
+ from abc import ABC
+ import numpy as np
+@@ -59,7 +59,7 @@ class Graph(ABC):
+ 		assert len(fixed_spatial_masks)==len(agent_names)*len(agent_names),"The fixed_spatial_masks doesn't match the number of agents"
+ 		assert len(fixed_temporal_masks)==len(agent_names)*len(agent_names),"The fixed_temporal_masks doesn't match the number of agents"
+ 		
+-		self.id:str = shortuuid.ShortUUID().random(length=4)
++		self.id:str = uuid.uuid4().hex[:4]
+ 		self.domain:str = domain
+ 		self.llm_name:str = llm_name
+ 		self.agent_names:List[str] = agent_names
+@@ -103,11 +103,11 @@ class Graph(ABC):
+ 		
+ 		for edge in role_connect:
+ 			in_role, out_role = edge
+-			role_2_id[in_role] = []
+-			role_2_id[out_role] = []
++			role_2_id.setdefault(in_role, [])
++			role_2_id.setdefault(out_role, [])
+ 		for i, node_id in enumerate(self.nodes):
+ 			role = self.nodes[node_id].role
+-			role_2_id[role].append(i)
++			role_2_id.setdefault(role, []).append(i)
+ 			
+ 		for edge in role_connect:
+ 			in_role,out_role = edge
+@@ -124,7 +124,10 @@ class Graph(ABC):
+ 		features = []
+ 		for node_id in self.nodes:
+ 			role = self.nodes[node_id].role
+-			profile = self.prompt_set.get_description(role)
++			try:
++				profile = self.prompt_set.get_description(role)
++			except KeyError:
++				profile = role
+ 			feature = get_sentence_embedding(profile)
+ 			features.append(feature)
+ 		features = torch.tensor(np.array(features))
+@@ -172,9 +175,9 @@ class Graph(ABC):
+ 						f"{[node.id for node in self.nodes.values()]}")
+ 		
+ 	def add_node(self, node: Node):
+-		node_id = node.id if node.id is not None else shortuuid.ShortUUID().random(length=4)
++		node_id = node.id if node.id is not None else uuid.uuid4().hex[:4]
+ 		while node_id in self.nodes:
+-			node_id = shortuuid.ShortUUID().random(length=4)
++			node_id = uuid.uuid4().hex[:4]
+ 		node.id = node_id
+ 		node.idnumber = len(self.nodes)
+ 		self.nodes[node_id] = node
+@@ -458,6 +461,8 @@ class Graph(ABC):
+ 					except Exception as e:
+ 						print(f"Error during execution of node {current_node_id}: {e}")
+ 					tries += 1
++					if tries >= max_tries:
++					    raise RuntimeError(f"Agent {current_node_id} failed after {max_tries} attempts")
+ 				for successor in self.nodes[current_node_id].spatial_successors:
+ 					if successor.id not in self.nodes.keys():
+ 						continue
+@@ -518,7 +523,13 @@ class Graph(ABC):
+ 		print(input['task'])
+ 		print("new_features", new_features)
+ 		print("role_adj_matrix", self.role_adj_matrix)
+-		logits, prob, mask = self.gcn(new_features,self.role_adj_matrix)
++		with torch.no_grad():
++			logits, prob, mask = self.gcn(new_features,self.role_adj_matrix)
++		self.last_hard_mask = mask.detach().clone()
++		active = {key for key,node in self.nodes.items() if mask[node.idnumber].item() > 0}
++		if not active:
++			raise RuntimeError("AGP hard pruning selected no agents")
++		self.topology_history = []
+ 		print("prob", prob)
+ 		print("mask", mask)
+ 		print("logit 1", logits)
+@@ -532,8 +543,9 @@ class Graph(ABC):
+ 
+ 		for round in range(num_rounds):
+ 			self.construct_spatial_connection(mask=mask)
++			self.topology_history.append({"round":round,"active_nodes":[self.nodes[k].idnumber for k in self.nodes if k in active],"spatial":self.spatial_adj_matrix.tolist()})
+ 			
+-			in_degree = {node_id: len(node.spatial_predecessors) for node_id, node in self.nodes.items()}
++			in_degree = {node_id: len(node.spatial_predecessors) for node_id, node in self.nodes.items() if node_id in active}
+ 			zero_in_degree_queue = [node_id for node_id, deg in in_degree.items() if deg == 0]
+ 
+ 			while zero_in_degree_queue:
+@@ -546,6 +558,8 @@ class Graph(ABC):
+ 					except Exception as e:
+ 						print(f"Error during execution of node {current_node_id}: {e}")
+ 					tries += 1
++					if tries >= max_tries:
++					    raise RuntimeError(f"Agent {current_node_id} failed after {max_tries} attempts")
+ 				for successor in self.nodes[current_node_id].spatial_successors:
+ 					if successor.id not in self.nodes.keys():
+ 						continue
+@@ -555,7 +569,8 @@ class Graph(ABC):
+ 			
+ 			self.update_memory()
+ 			
+-		self.connect_decision_node()
++		for key in active:
++			self.nodes[key].add_successor(self.decision_node)
+ 		await self.decision_node.async_execute(input)
+ 		final_answers = self.decision_node.outputs
+ 		if len(final_answers) == 0:
+@@ -603,7 +618,7 @@ def min_max_norm(tensor:torch.Tensor):
+ 	max_val = tensor.max()
+ 	if min_val == max_val:
+ 		return tensor
+-	normalized_0_to_1 = (tensor - min_val) / (max_val - min_val)
++	normalized_0_to_1 = (tensor - min_val) / (max_val - min_val).clamp_min(torch.finfo(tensor.dtype).eps)
+ 	normalized_minus1_to_1 = normalized_0_to_1 * 2 - 1
+ 	return normalized_minus1_to_1
+-	
+\ No newline at end of file
++	
+diff --git a/AGP/graph/node.py b/AGP/graph/node.py
+index 72715c7..f114cb1 100644
+--- a/AGP/graph/node.py
++++ b/AGP/graph/node.py
+@@ -1,4 +1,4 @@
+-import shortuuid
++import uuid
+ from typing import List, Any, Optional,Dict
+ from abc import ABC, abstractmethod
+ import warnings
+@@ -49,7 +49,7 @@ class Node(ABC):
+         """
+         Initializes a new Node instance.
+         """
+-        self.id:str = id if id is not None else shortuuid.ShortUUID().random(length=4)
++        self.id:str = id if id is not None else uuid.uuid4().hex[:4]
+         self.idnumber:int = 0
+         self.agent_name:str = agent_name
+         self.domain:str = domain
+diff --git a/AGP/llm/gpt_chat.py b/AGP/llm/gpt_chat.py
+index fb102f0..a004b42 100644
+--- a/AGP/llm/gpt_chat.py
++++ b/AGP/llm/gpt_chat.py
+@@ -1,47 +1,85 @@
+-from typing import List, Union, Optional
+-from tenacity import retry, wait_random_exponential, stop_after_attempt
+-from typing import Dict, Any
+-from openai import AsyncOpenAI
+-from httpx import Timeout
++import os
++import sys
++from pathlib import Path
++from typing import List, Union, Optional, Sequence, Mapping
+ 
+ from AGP.llm.format import Message
+-from AGP.llm.price import cost_count
+ from AGP.llm.llm import LLM
+ from AGP.llm.llm_registry import LLMRegistry
+ 
+-MINE_BASE_URL = ''
+-MINE_API_KEYS = ''
+-
+-
+-@retry(wait=wait_random_exponential(max=100), stop=stop_after_attempt(5))
+-async def achat(
+-    model: str = "gpt-4o-mini",
+-    msg: List[Dict] = [],):
+-    request_url = MINE_BASE_URL
+-    authorization_key = MINE_API_KEYS
+-    try:
+-        aclient = AsyncOpenAI(
+-            base_url=request_url, 
+-            api_key=authorization_key,  
+-            timeout=Timeout(100.0)
+-        )
+-        completion = await aclient.chat.completions.create(
+-            model="gpt-4o-mini",
+-            messages=msg,
+-            max_tokens=10000,
+-        )
+-        prompt = "".join([item['content'] for item in msg])
+-        cost_count(prompt, completion.choices[0].message.content, "gpt-4o-mini")
+-        return completion.choices[0].message.content  
+-    except Exception as e:
+-        print(f"Error: {str(e)}")
+-        return None
++
++EXPERIMENTS_ROOT = Path(__file__).resolve().parents[3]
++if str(EXPERIMENTS_ROOT) not in sys.path:
++    sys.path.insert(0, str(EXPERIMENTS_ROOT))
++
++from shared_utils.llm import LLMClient
++
++
++LLM_CONFIG_DIR = EXPERIMENTS_ROOT / "shared_utils" / "llm_configs"
++LLM_CONFIG_ALIASES = {
++    "mock": LLM_CONFIG_DIR / "mock_llm.json",
++    "mock_llm": LLM_CONFIG_DIR / "mock_llm.json",
++    "vllm": LLM_CONFIG_DIR / "local_vllm_qwen32b_8003.json",
++    "local_vllm_qwen32b_8003": LLM_CONFIG_DIR / "local_vllm_qwen32b_8003.json",
++    "official": LLM_CONFIG_DIR / "official_openai.json",
++    "official_openai": LLM_CONFIG_DIR / "official_openai.json",
++    "private_pool": LLM_CONFIG_DIR / "private_pool_openai_compatible.json",
++    "private_pool_openai_compatible": LLM_CONFIG_DIR / "private_pool_openai_compatible.json",
++    "ollama": LLM_CONFIG_DIR / "local_ollama.json",
++    "local_ollama": LLM_CONFIG_DIR / "local_ollama.json",
++}
++
++
++def _normalize_messages(messages: Union[str, Sequence[Union[Message, Mapping[str, str]]]]) -> list[dict[str, str]]:
++    if isinstance(messages, str):
++        return [{"role": "user", "content": messages}]
++
++    normalized = []
++    for message in messages:
++        if isinstance(message, Mapping):
++            role = str(message.get("role") or "user")
++            content = str(message.get("content") or "")
++        else:
++            role = str(getattr(message, "role", "user"))
++            content = str(getattr(message, "content", ""))
++        normalized.append({"role": role, "content": content})
++    return normalized
++
++
++def _resolve_config_path(model_name: str | None) -> Path:
++    env_config = os.getenv("AGP_LLM_CONFIG")
++    if env_config:
++        return Path(env_config).expanduser()
++
++    if model_name:
++        candidate = Path(model_name).expanduser()
++        if candidate.suffix == ".json":
++            return candidate
++        if model_name in LLM_CONFIG_ALIASES:
++            return LLM_CONFIG_ALIASES[model_name]
++
++    valid = ", ".join(sorted(LLM_CONFIG_ALIASES))
++    raise ValueError(
++        "AGP LLM config is not set. Set AGP_LLM_CONFIG to a shared_utils/llm_configs/*.json "
++        f"file, or pass --llm_name as one of: {valid}"
++    )
++
++
++def _resolve_max_tokens(value: Optional[int]) -> Optional[int]:
++    env_value = os.getenv("AGP_LLM_MAX_TOKENS")
++    if env_value:
++        cap = int(env_value)
++        return min(value, cap) if value is not None else cap
++    return value
++
+ 
+ @LLMRegistry.register('GPTChat')
+ class GPTChat(LLM):
+ 
+     def __init__(self, model_name: str):
+-        self.model_name = model_name
++        self.requested_model_name = model_name
++        config_path = _resolve_config_path(model_name)
++        self.client = LLMClient.from_config(config_path)
+ 
+     async def agen(
+         self,
+@@ -53,14 +91,20 @@ class GPTChat(LLM):
+ 
+         if max_tokens is None:
+             max_tokens = self.DEFAULT_MAX_TOKENS
++        max_tokens = _resolve_max_tokens(max_tokens)
+         if temperature is None:
+             temperature = self.DEFAULT_TEMPERATURE
+         if num_comps is None:
+             num_comps = self.DEFUALT_NUM_COMPLETIONS
+-        
+-        if isinstance(messages, str):
+-            messages = [Message(role="user", content=messages)]
+-        return await achat(self.model_name,messages)
++        if num_comps != 1:
++            raise ValueError("AGP unified LLM wrapper currently supports only one completion.")
++
++        response = await self.client.agenerate(
++            _normalize_messages(messages),
++            max_tokens=max_tokens,
++            temperature=temperature,
++        )
++        return response.text
+     
+     def gen(
+         self,
+@@ -69,4 +113,19 @@ class GPTChat(LLM):
+         temperature: Optional[float] = None,
+         num_comps: Optional[int] = None,
+     ) -> Union[List[str], str]:
+-        pass
+\ No newline at end of file
++        if max_tokens is None:
++            max_tokens = self.DEFAULT_MAX_TOKENS
++        max_tokens = _resolve_max_tokens(max_tokens)
++        if temperature is None:
++            temperature = self.DEFAULT_TEMPERATURE
++        if num_comps is None:
++            num_comps = self.DEFUALT_NUM_COMPLETIONS
++        if num_comps != 1:
++            raise ValueError("AGP unified LLM wrapper currently supports only one completion.")
++
++        response = self.client.generate(
++            _normalize_messages(messages),
++            max_tokens=max_tokens,
++            temperature=temperature,
++        )
++        return response.text
+diff --git a/AGP/llm/llm_registry.py b/AGP/llm/llm_registry.py
+index 6be56fe..7620b4b 100644
+--- a/AGP/llm/llm_registry.py
++++ b/AGP/llm/llm_registry.py
+@@ -1,15 +1,17 @@
+ from typing import Optional
+-from class_registry import ClassRegistry
+ 
+ from AGP.llm.llm import LLM
+ 
+ 
+ class LLMRegistry:
+-    registry = ClassRegistry()
++    registry = {}
+ 
+     @classmethod
+-    def register(cls, *args, **kwargs):
+-        return cls.registry.register(*args, **kwargs)
++    def register(cls, name: str):
++        def decorator(model_cls):
++            cls.registry[name] = model_cls
++            return model_cls
++        return decorator
+     
+     @classmethod
+     def keys(cls):
+@@ -18,11 +20,8 @@ class LLMRegistry:
+     @classmethod
+     def get(cls, model_name: Optional[str] = None) -> LLM:
+         if model_name is None or model_name=="":
+-            model_name = "gpt-4o"
++            model_name = "config"
+ 
+-        if model_name == 'mock':
+-            model = cls.registry.get(model_name)
+-        else: # any version of GPTChat like "gpt-4o"
+-            model = cls.registry.get('GPTChat', model_name)
++        model = cls.registry['GPTChat'](model_name)
+ 
+         return model
+diff --git a/AGP/llm/profile_embedding.py b/AGP/llm/profile_embedding.py
+index 6668abe..afaac66 100644
+--- a/AGP/llm/profile_embedding.py
++++ b/AGP/llm/profile_embedding.py
+@@ -1,7 +1,27 @@
+-from sentence_transformers import SentenceTransformer
++import hashlib
++import os
++
++import numpy as np
+ 
+ 
+ def get_sentence_embedding(sentence):
+-    model = SentenceTransformer('sentence-transformers/all-MiniLM-L6-v2')
++    if os.getenv("AGP_USE_MOCK_EMBEDDINGS") == "1":
++        return _mock_embedding(sentence)
++    from sentence_transformers import SentenceTransformer
++
++    model_name = os.getenv("AGP_SENTENCE_TRANSFORMER_MODEL", "sentence-transformers/all-MiniLM-L6-v2")
++    model = _encoder(model_name)
+     embeddings = model.encode(sentence)
+     return embeddings
++
++
++def _mock_embedding(sentence, dim=384):
++    digest = hashlib.sha256(str(sentence).encode("utf-8")).digest()
++    values = np.frombuffer((digest * ((dim // len(digest)) + 1))[:dim], dtype=np.uint8)
++    return (values.astype(np.float32) / 127.5) - 1.0
++
++from functools import lru_cache
++@lru_cache(maxsize=2)
++def _encoder(name):
++    from sentence_transformers import SentenceTransformer
++    return SentenceTransformer(name,device="cpu")
+diff --git a/AGP/prompt/__pycache__/__init__.cpython-310.pyc b/AGP/prompt/__pycache__/__init__.cpython-310.pyc
+index baca5bf..7c3384f 100644
+Binary files a/AGP/prompt/__pycache__/__init__.cpython-310.pyc and b/AGP/prompt/__pycache__/__init__.cpython-310.pyc differ
+diff --git a/AGP/prompt/__pycache__/common.cpython-310.pyc b/AGP/prompt/__pycache__/common.cpython-310.pyc
+index d231a0c..8d2c211 100644
+Binary files a/AGP/prompt/__pycache__/common.cpython-310.pyc and b/AGP/prompt/__pycache__/common.cpython-310.pyc differ
+diff --git a/AGP/prompt/__pycache__/gsm8k_prompt_set.cpython-310.pyc b/AGP/prompt/__pycache__/gsm8k_prompt_set.cpython-310.pyc
+index 4a6bbd3..d2d5d6b 100644
+Binary files a/AGP/prompt/__pycache__/gsm8k_prompt_set.cpython-310.pyc and b/AGP/prompt/__pycache__/gsm8k_prompt_set.cpython-310.pyc differ
+diff --git a/AGP/prompt/__pycache__/humaneval_prompt_set.cpython-310.pyc b/AGP/prompt/__pycache__/humaneval_prompt_set.cpython-310.pyc
+index 82ef77b..32a9a38 100644
+Binary files a/AGP/prompt/__pycache__/humaneval_prompt_set.cpython-310.pyc and b/AGP/prompt/__pycache__/humaneval_prompt_set.cpython-310.pyc differ
+diff --git a/AGP/prompt/__pycache__/mmlu_prompt_set.cpython-310.pyc b/AGP/prompt/__pycache__/mmlu_prompt_set.cpython-310.pyc
+index 17b2fb8..bdd1740 100644
+Binary files a/AGP/prompt/__pycache__/mmlu_prompt_set.cpython-310.pyc and b/AGP/prompt/__pycache__/mmlu_prompt_set.cpython-310.pyc differ
+diff --git a/AGP/prompt/__pycache__/prompt_set.cpython-310.pyc b/AGP/prompt/__pycache__/prompt_set.cpython-310.pyc
+index fe54447..4d3537c 100644
+Binary files a/AGP/prompt/__pycache__/prompt_set.cpython-310.pyc and b/AGP/prompt/__pycache__/prompt_set.cpython-310.pyc differ
+diff --git a/AGP/prompt/__pycache__/prompt_set_registry.cpython-310.pyc b/AGP/prompt/__pycache__/prompt_set_registry.cpython-310.pyc
+index e89bf55..97dc8eb 100644
+Binary files a/AGP/prompt/__pycache__/prompt_set_registry.cpython-310.pyc and b/AGP/prompt/__pycache__/prompt_set_registry.cpython-310.pyc differ
+diff --git a/AGP/prompt/prompt_set_registry.py b/AGP/prompt/prompt_set_registry.py
+index 76c3d4c..fc3cd03 100644
+--- a/AGP/prompt/prompt_set_registry.py
++++ b/AGP/prompt/prompt_set_registry.py
+@@ -1,14 +1,16 @@
+ from typing import Type
+-from class_registry import ClassRegistry
+ 
+ from AGP.prompt.prompt_set import PromptSet
+ 
+ class PromptSetRegistry:
+-    registry = ClassRegistry()
++    registry = {}
+ 
+     @classmethod
+-    def register(cls, *args, **kwargs):
+-        return cls.registry.register(*args, **kwargs)
++    def register(cls, name: str):
++        def decorator(prompt_set_cls):
++            cls.registry[name] = prompt_set_cls
++            return prompt_set_cls
++        return decorator
+     
+     @classmethod
+     def keys(cls):
+@@ -16,8 +18,8 @@ class PromptSetRegistry:
+ 
+     @classmethod
+     def get(cls, name: str, *args, **kwargs) -> PromptSet:
+-        return cls.registry.get(name, *args, **kwargs)
++        return cls.registry[name](*args, **kwargs)
+ 
+     @classmethod
+     def get_class(cls, name: str) -> Type:
+-        return cls.registry.get_class(name)
++        return cls.registry[name]
+diff --git a/AGP/tools/coding/__pycache__/executor_types.cpython-310.pyc b/AGP/tools/coding/__pycache__/executor_types.cpython-310.pyc
+index 6db38ea..5c9c7aa 100644
+Binary files a/AGP/tools/coding/__pycache__/executor_types.cpython-310.pyc and b/AGP/tools/coding/__pycache__/executor_types.cpython-310.pyc differ
+diff --git a/AGP/tools/coding/__pycache__/executor_utils.cpython-310.pyc b/AGP/tools/coding/__pycache__/executor_utils.cpython-310.pyc
+index f593db4..82bf67c 100644
+Binary files a/AGP/tools/coding/__pycache__/executor_utils.cpython-310.pyc and b/AGP/tools/coding/__pycache__/executor_utils.cpython-310.pyc differ
+diff --git a/AGP/tools/coding/__pycache__/python_executor.cpython-310.pyc b/AGP/tools/coding/__pycache__/python_executor.cpython-310.pyc
+index b23f67e..d9daece 100644
+Binary files a/AGP/tools/coding/__pycache__/python_executor.cpython-310.pyc and b/AGP/tools/coding/__pycache__/python_executor.cpython-310.pyc differ
+diff --git a/AGP/tools/reader/__pycache__/readers.cpython-310.pyc b/AGP/tools/reader/__pycache__/readers.cpython-310.pyc
+index 68b564f..cfff598 100644
+Binary files a/AGP/tools/reader/__pycache__/readers.cpython-310.pyc and b/AGP/tools/reader/__pycache__/readers.cpython-310.pyc differ
+diff --git a/AGP/tools/reader/readers.py b/AGP/tools/reader/readers.py
+index 2e44467..d69daad 100644
+--- a/AGP/tools/reader/readers.py
++++ b/AGP/tools/reader/readers.py
+@@ -1,50 +1,15 @@
+-#!/usr/bin/env python
+-# -*- coding: utf-8 -*-
+-
+-from openai import OpenAI
+-import pdb
+-
+-"""INSTALL
+-pip install openai --upgrade
+-pip install python-docx
+-pip install markdown
+-pip install PyPDF2
+-pip install openpyxl
+-pip install beautifulsoup4
+-pip install pylatexenc
+-pip install python-pptx
+-pip install xlrd
+-"""
+-
+ import json
+-import os
+-import pandas as pd
+-import charset_normalizer
+-import docx
+-import markdown
+-import PyPDF2
+-import openpyxl
+-import yaml
++import logging
+ import zipfile
+ import subprocess
+ from pathlib import Path
+ from abc import ABC, abstractmethod
+-from typing import Union, Any, Optional
+-from bs4 import BeautifulSoup
+-from pylatexenc.latex2text import LatexNodes2Text
+-from pptx import Presentation
+-
+-# from AGP.llm import VisualLLMRegistry
+-# from AGP.utils.log import logger
+-from AGP.utils.globals import Cost
++from typing import Union, Any
+ 
+-from dotenv import load_dotenv
+-load_dotenv()
+-import aiohttp
+-import requests
+-from openai import OpenAI, AsyncOpenAI
++logger = logging.getLogger(__name__)
+ 
+-OPENAI_API_KEY=os.getenv("OPENAI_API_KEY")
++# Optional readers import their heavy dependencies inside `parse()` so the
++# experiment JSONL path does not require document/audio/web packages.
+ 
+ 
+ # Refs: https://platform.openai.com/docs/api-reference
+@@ -58,12 +23,16 @@ class Reader(ABC):
+ 
+ class TXTReader(Reader):
+     def parse(self, file_path: Path) -> str:
++        import charset_normalizer
++
+         content = charset_normalizer.from_path(file_path).best()
+         logger.info(f"Reading TXT file from {file_path} using encoding '{content.encoding}.'")
+         return str(content)
+     
+ class PDFReader(Reader):
+     def parse(self, file_path: Path) -> str:
++        import PyPDF2
++
+         logger.info(f"Reading PDF file from {file_path}.")
+         content = PyPDF2.PdfReader(file_path)
+         text = ""
+@@ -73,6 +42,8 @@ class PDFReader(Reader):
+     
+ class DOCXReader(Reader):
+     def parse(self, file_path: Path) -> str:
++        import docx
++
+         logger.info(f"Reading DOCX file from {file_path}.")
+         content = docx.Document(str(file_path))
+         text = ""
+@@ -122,6 +93,8 @@ class JSONLReader(Reader):
+ 
+ class XMLReader(Reader):
+     def parse(self, file_path: Path) -> str:
++        from bs4 import BeautifulSoup
++
+         logger.info(f"Reading XML file from {file_path}.")
+         with open(file_path, "r") as f:
+             data = BeautifulSoup(f, "xml")
+@@ -130,6 +103,8 @@ class XMLReader(Reader):
+ 
+ class YAMLReader(Reader):
+     def parse(self, file_path: Path, return_str=True) -> Union[str, Any]:
++        import yaml
++
+         logger.info(f"Reading YAML file from {file_path}.")
+         with open(file_path, "r") as f:
+             data = yaml.load(f, Loader=yaml.FullLoader)
+@@ -141,6 +116,8 @@ class YAMLReader(Reader):
+     
+ class HTMLReader(Reader):
+     def parse(self, file_path: Path) -> str:
++        from bs4 import BeautifulSoup
++
+         logger.info(f"Reading HTML file from {file_path}.")
+         with open(file_path, "r") as f:
+             data = BeautifulSoup(f, "html.parser")
+@@ -149,6 +126,9 @@ class HTMLReader(Reader):
+     
+ class MarkdownReader(Reader):
+     def parse(self, file_path: Path) -> str:
++        import markdown
++        from bs4 import BeautifulSoup
++
+         logger.info(f"Reading Markdown file from {file_path}.")
+         with open(file_path, "r") as f:
+             data = markdown.markdown(f.read())
+@@ -157,6 +137,8 @@ class MarkdownReader(Reader):
+ 
+ class LaTexReader(Reader):
+     def parse(self, file_path: Path) -> str:
++        from pylatexenc.latex2text import LatexNodes2Text
++
+         logger.info(f"Reading LaTex file from {file_path}.")
+         with open(file_path, "r") as f:
+             data = f.read()
+@@ -168,10 +150,12 @@ class LaTexReader(Reader):
+ class AudioReader(Reader):
+     @staticmethod
+     def parse(file_path: Path) -> str:
++        import os
++        from openai import OpenAI
++
+         logger.info(f"Transcribing audio file from {file_path}.")
+-        client = OpenAI(api_key=OPENAI_API_KEY)
++        client = OpenAI(api_key=os.getenv("OPENAI_API_KEY"))
+         try:
+-            client = OpenAI()
+             with open(file_path, "rb") as audio_file:
+                 transcript = client.audio.translations.create(
+                     model="whisper-1",
+@@ -184,6 +168,8 @@ class AudioReader(Reader):
+ 
+ class PPTXReader(Reader): 
+     def parse(self, file_path: Path) -> str:
++        from pptx import Presentation
++
+         logger.info(f"Reading PowerPoint file from {file_path}.")
+         try:
+             pres = Presentation(str(file_path))
+@@ -200,6 +186,8 @@ class PPTXReader(Reader):
+ 
+ class ExcelReader(Reader):
+     def parse(self, file_path: Path) -> str:
++        import pandas as pd
++
+         logger.info(f"Reading Excel file from {file_path}.")
+         try:
+             excel_data = pd.read_excel(file_path, sheet_name=None)
+@@ -215,6 +203,8 @@ class ExcelReader(Reader):
+ 
+ class XLSXReader(Reader):
+     def parse(self, file_path: Path) -> str:
++        import openpyxl
++
+         logger.info(f"Reading XLSX file from {file_path}.")
+         workbook = openpyxl.load_workbook(file_path, data_only=True)
+         text = ""
+@@ -384,4 +374,4 @@ class GeneralReader:
+             files_content += f'\nThe {suffix} file contains:\n---\n{file_content}\n---'
+ 
+         return files_content
+-    
+\ No newline at end of file
++    
+diff --git a/AGP/tools/search/__pycache__/wiki.cpython-310.pyc b/AGP/tools/search/__pycache__/wiki.cpython-310.pyc
+index 8f16b73..1eaa372 100644
+Binary files a/AGP/tools/search/__pycache__/wiki.cpython-310.pyc and b/AGP/tools/search/__pycache__/wiki.cpython-310.pyc differ
+diff --git a/datasets/__pycache__/gsm8k_dataset.cpython-310.pyc b/datasets/__pycache__/gsm8k_dataset.cpython-310.pyc
+index 8f38872..1d45879 100644
+Binary files a/datasets/__pycache__/gsm8k_dataset.cpython-310.pyc and b/datasets/__pycache__/gsm8k_dataset.cpython-310.pyc differ

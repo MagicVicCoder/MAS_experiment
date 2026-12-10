@@ -1,0 +1,4 @@
+{
+  "task_id": "HumanEval_160_do_algebra",
+  "solution": "from typing import List\nimport ast\n\ndef do_algebra(operator: List[str], operand: List[int]) -> int:\n    expression = str(operand[0])\n    for op, val in zip(operator, operand[1:]):\n        expression += f\" {op} {val}\"\n    tree = ast.parse(expression, mode='eval')\n    evaluator = ast.NodeVisitor()\n    def visit_BinOp(self, node):\n        left = self.visit(node.left)\n        right = self.visit(node.right)\n        if isinstance(node.op, ast.Add):\n            return left + right\n        elif isinstance(node.op, ast.Sub):\n            return left - right\n        elif isinstance(node.op, ast.Mult):\n            return left * right\n        elif isinstance(node.op, ast.FloorDiv):\n            return left // right\n        elif isinstance(node.op, ast.Pow):\n            return left ** right\n    evaluator.visit_BinOp = visit_BinOp\n    return evaluator.visit(tree.body)"
+}

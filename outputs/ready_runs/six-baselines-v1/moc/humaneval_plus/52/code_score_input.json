@@ -1,0 +1,4 @@
+{
+  "task_id": "HumanEval_1_separate_paren_groups",
+  "solution": "from typing import List\n\ndef separate_paren_groups(paren_string: str) -> List[str]:\n    result = []\n    stack = []\n    current_group = []\n    \n    for char in paren_string.replace(\" \", \"\"):\n        if char == '(':\n            stack.append(len(current_group))\n            current_group.append(char)\n        elif char == ')':\n            if stack:\n                index = stack.pop()\n                current_group.append(char)\n                if not stack:\n                    result.append(''.join(current_group))\n                    current_group = []\n            else:\n                raise ValueError(\"Unbalanced parentheses\")\n    \n    if stack:\n        raise ValueError(\"Unbalanced parentheses\")\n    \n    return result"
+}

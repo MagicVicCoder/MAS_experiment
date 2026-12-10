@@ -1,0 +1,267 @@
+{
+  "method": "agp",
+  "dataset": "humaneval_plus",
+  "index": 0,
+  "correct": false,
+  "status": "completed",
+  "prediction": "from typing import List\n\ndef do_algebra(operator: List[str], operand: List[int]) -> int:\n    def apply_operator(a, b, op):\n        return {'+': a + b, '-': a - b, '*': a * b, '//': a // b, '**': a ** b}[op]\n\n    def shunting_yard(ops, nums):\n        output = []\n        operators = []\n        for i, op in enumerate(ops):\n            while (operators and precedence[op] <= precedence[operators[-1]]):\n                output.append(operators.pop())\n            operators.append(op)\n            output.append(nums[i])\n        while operators:\n            output.append(operators.pop())\n        output.append(nums[-1])\n        return output\n\n    def eval_rpn(rpn):\n        stack = []\n        for token in rpn:\n            if token in {'+', '-', '*', '//', '**'}:\n                b = stack.pop()\n                a = stack.pop()\n                stack.append(apply_operator(a, b, token))\n            else:\n                stack.append(token)\n        return stack[0]\n\n    precedence = {'+': 1, '-': 1, '*': 2, '//': 2, '**': 3}\n    rpn = shunting_yard(operator, operand[:-1])\n    rpn.append(operand[-1])\n    return eval_rpn(rpn)",
+  "metadata": {
+    "controller": {
+      "phase": "eval",
+      "checkpoint": "/data/users/zjj/tracer/experiments/AGP/model_coding.pth",
+      "sha256": "06a2b7b9abbbc5742f09fba9a9807d9efd800331196a00a4f3ad6ee1c7b859ee",
+      "source": "author_released",
+      "training": null,
+      "trained": true
+    },
+    "optimized_spatial": true,
+    "optimized_temporal": false,
+    "spatial_mask": [
+      0,
+      1,
+      1,
+      1,
+      1,
+      0,
+      1,
+      1,
+      1,
+      1,
+      0,
+      1,
+      1,
+      1,
+      1,
+      0
+    ],
+    "temporal_mask": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "spatial_topology": [
+      [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      [
+        1.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    ],
+    "temporal_topology": [
+      [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    ],
+    "topology_history": [
+      {
+        "round": 0,
+        "active_nodes": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "spatial": [
+          [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            1.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            1.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        ]
+      },
+      {
+        "round": 1,
+        "active_nodes": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "spatial": [
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ]
+        ]
+      },
+      {
+        "round": 2,
+        "active_nodes": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "spatial": [
+          [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            1.0
+          ],
+          [
+            1.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        ]
+      }
+    ],
+    "hard_mask": [
+      1.0,
+      1.0,
+      1.0,
+      1.0
+    ],
+    "node_roles": [
+      "Project Manager",
+      "Algorithm Designer",
+      "Programming Expert",
+      "Test Analyst"
+    ],
+    "domain": "humaneval",
+    "agent_names": [
+      "CodeWriting",
+      "CodeWriting",
+      "CodeWriting",
+      "CodeWriting"
+    ],
+    "decision_method": "FinalWriteCode",
+    "repo_python": "/data/users/zjj/tracer/experiments/AGP/.conda_env/bin/python",
+    "llm_config": "/data/users/zjj/tracer/experiments/outputs/ready_runs/six-baselines-v1/llm.json"
+  },
+  "latency_seconds": 929.9843966870103,
+  "usage": {
+    "input_tokens": 6948,
+    "cached_input_tokens": null,
+    "cache_write_input_tokens": null,
+    "output_tokens": 1831,
+    "reasoning_tokens": null,
+    "total_tokens": 8779,
+    "response_models": "Qwen/Qwen2.5-32B-Instruct",
+    "api_input_cost_usd": 0.0,
+    "api_cached_input_cost_usd": 0.0,
+    "api_cache_write_cost_usd": 0.0,
+    "api_output_cost_usd": 0.0,
+    "api_cost_usd": 0,
+    "llm_calls": 13,
+    "failed_llm_calls": 0,
+    "http_attempts": 13,
+    "pricing_missing_calls": 0,
+    "p50_latency_ms": 55025.136,
+    "p95_latency_ms": 147284.398
+  },
+  "actual_agent_nums": 4,
+  "evalplus": {
+    "correct": false,
+    "base_status": "fail",
+    "plus_status": "fail",
+    "evalplus_version": "0.3.1",
+    "dataset_version": "v0.1.10",
+    "task_id": "HumanEval/160"
+  }
+}

@@ -1,0 +1,135 @@
+{
+  "method": "dylan",
+  "dataset": "humaneval_plus",
+  "index": 82,
+  "correct": false,
+  "status": "completed",
+  "prediction": "from typing import List\n    \"\"\"Return True is list elements are monotonically increasing or decreasing.\n    >>> monotonic([1, 2, 4, 20])\n    True\n    >>> monotonic([1, 20, 4, 10])\n    False\n    >>> monotonic([4, 1, 0, -10])\n    True\n    \"\"\"\n    if not l:\n        return True\n\n    increasing = all(x <= y for x, y in zip(l, l[1:]))\n    decreasing = all(x >= y for x, y in zip(l, l[1:]))\n\n    return increasing or decreasing",
+  "metadata": {
+    "agent_roles": [
+      "PythonAssistant",
+      "AlgorithmDeveloper",
+      "ComputerScientist",
+      "Programmer"
+    ],
+    "judge_roles": [
+      "Passer",
+      "Tester",
+      "Reflector",
+      "Ranker"
+    ],
+    "role_source": "code/HumanEval/exp_human_eval.sh",
+    "native_pipeline": "CoLLMLP",
+    "importance": [
+      0.22313348416289594,
+      0.2871417797888386,
+      0.20258295625942685,
+      0.2871417797888386,
+      0.2818627450980392,
+      0.2818627450980392,
+      0.2671568627450981,
+      0.1691176470588235,
+      0.25,
+      0.25,
+      0.25,
+      0.25,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "generated_tests": [
+      "assert monotonic([4, 1, 0, -10]) == True",
+      "assert monotonic([1, 1, 2, 3, 4]) == True   # Non-strictly increasing",
+      "assert monotonic([1, 2, 3, 2, 4]) == False  # Not monotonic",
+      "assert monotonic([5, 4, 3, 4, 2]) == False  # Not monotonic",
+      "assert monotonic([1, 20, 4, 10]) == False",
+      "assert monotonic([]) == True                # Empty list",
+      "assert monotonic([1]) == True               # Single element list",
+      "assert monotonic([5, 4, 4, 3, 1]) == True   # Non-strictly decreasing",
+      "assert monotonic([1, 2, 4, 20]) == True",
+      "assert monotonic([10, 10, 10, 10]) == True  # All elements are equal (non-strictly monotonic)"
+    ],
+    "response_count": 11,
+    "prompt_tokens": 9446,
+    "completion_tokens": 2551,
+    "completions": [
+      [
+        "```python\nfrom typing import List\n\ndef monotonic(l: List[int]) -> bool:\n    \"\"\"Return True is list elements are monotonically increasing or decreasing.\n    >>> monotonic([1, 2, 4, 20])\n    True\n    >>> monotonic([1, 20, 4, 10])\n    False\n    >>> monotonic([4, 1, 0, -10])\n    True\n    \"\"\"\n    if not l:\n        return True\n\n    increasing = all(x <= y for x, y in zip(l, l[1:]))\n    decreasing = all(x >= y for x, y in zip(l, l[1:]))\n\n    return increasing or decreasing\n```",
+        "```python\nfrom typing import List\n\ndef monotonic(l: List[int]) -> bool:\n    \"\"\"Return True is list elements are monotonically increasing or decreasing.\n    >>> monotonic([1, 2, 4, 20])\n    True\n    >>> monotonic([1, 20, 4, 10])\n    False\n    >>> monotonic([4, 1, 0, -10])\n    True\n    \"\"\"\n    if len(l) < 2:\n        return True\n    increasing = l[1] >= l[0]\n    for i in range(1, len(l)):\n        if increasing and l[i] < l[i-1]:\n            return False\n        elif not increasing and l[i] > l[i-1]:\n            return False\n    return True\n```\n[[4, 5, 5]]",
+        null
+      ],
+      [
+        "```python\nfrom typing import List\n\ndef monotonic(l: List[int]) -> bool:\n    \"\"\"Return True is list elements are monotonically increasing or decreasing.\n    >>> monotonic([1, 2, 4, 20])\n    True\n    >>> monotonic([1, 20, 4, 10])\n    False\n    >>> monotonic([4, 1, 0, -10])\n    True\n    \"\"\"\n    if len(l) < 2:\n        return True\n    increasing = decreasing = True\n    for i in range(len(l) - 1):\n        if l[i] > l[i + 1]:\n            increasing = False\n        if l[i] < l[i + 1]:\n            decreasing = False\n    return increasing or decreasing\n```",
+        "```python\nfrom typing import List\n\ndef monotonic(l: List[int]) -> bool:\n    \"\"\"Return True is list elements are monotonically increasing or decreasing.\n    >>> monotonic([1, 2, 4, 20])\n    True\n    >>> monotonic([1, 20, 4, 10])\n    False\n    >>> monotonic([4, 1, 0, -10])\n    True\n    \"\"\"\n    if len(l) < 2:\n        return True\n    increasing = l[1] >= l[0]\n    for i in range(1, len(l)):\n        if increasing and l[i] < l[i-1]:\n            return False\n        elif not increasing and l[i] > l[i-1]:\n            return False\n    return True\n```\n[[5, 5, 5]]",
+        null
+      ],
+      [
+        "```python\nfrom typing import List\n\ndef monotonic(l: List[int]) -> bool:\n    \"\"\"Return True is list elements are monotonically increasing or decreasing.\n    >>> monotonic([1, 2, 4, 20])\n    True\n    >>> monotonic([1, 20, 4, 10])\n    False\n    >>> monotonic([4, 1, 0, -10])\n    True\n    \"\"\"\n    if len(l) < 2:\n        return True\n    increasing = decreasing = True\n    for i in range(len(l) - 1):\n        if l[i] > l[i + 1]:\n            increasing = False\n        elif l[i] < l[i + 1]:\n            decreasing = False\n    return increasing or decreasing\n```",
+        "```python\nfrom typing import List\n\ndef monotonic(l: List[int]) -> bool:\n    \"\"\"Return True is list elements are monotonically increasing or decreasing.\n    >>> monotonic([1, 2, 4, 20])\n    True\n    >>> monotonic([1, 20, 4, 10])\n    False\n    >>> monotonic([4, 1, 0, -10])\n    True\n    \"\"\"\n    if len(l) < 2:\n        return True\n    increasing = decreasing = True\n    for i in range(len(l) - 1):\n        if l[i] > l[i + 1]:\n            increasing = False\n        if l[i] < l[i + 1]:\n            decreasing = False\n    return increasing or decreasing\n```\n[[5, 5, 5]]",
+        null
+      ],
+      [
+        "```python\nfrom typing import List\n\ndef monotonic(l: List[int]) -> bool:\n    \"\"\"Return True is list elements are monotonically increasing or decreasing.\n    >>> monotonic([1, 2, 4, 20])\n    True\n    >>> monotonic([1, 20, 4, 10])\n    False\n    >>> monotonic([4, 1, 0, -10])\n    True\n    \"\"\"\n    if len(l) < 2:\n        return True\n    increasing = l[1] >= l[0]\n    for i in range(1, len(l)):\n        if increasing and l[i] < l[i-1]:\n            return False\n        elif not increasing and l[i] > l[i-1]:\n            return False\n    return True\n```",
+        "```python\nfrom typing import List\n\ndef monotonic(l: List[int]) -> bool:\n    \"\"\"Return True is list elements are monotonically increasing or decreasing.\n    >>> monotonic([1, 2, 4, 20])\n    True\n    >>> monotonic([1, 20, 4, 10])\n    False\n    >>> monotonic([4, 1, 0, -10])\n    True\n    \"\"\"\n    if len(l) < 2:\n        return True\n    increasing = l[1] >= l[0]\n    for i in range(1, len(l)):\n        if increasing and l[i] < l[i-1]:\n            return False\n        elif not increasing and l[i] > l[i-1]:\n            return False\n    return True\n```\n[[5, 5, 5]]",
+        null
+      ],
+      [
+        null,
+        null,
+        null
+      ],
+      [
+        null,
+        null,
+        null
+      ],
+      [
+        null,
+        null,
+        null
+      ],
+      [
+        null,
+        null,
+        null
+      ]
+    ],
+    "actual_agent_nums": 4,
+    "actual_judge_nums": 4
+  },
+  "evalplus": {
+    "correct": false,
+    "base_status": "fail",
+    "plus_status": "fail",
+    "evalplus_version": "0.3.1",
+    "dataset_version": "v0.1.10",
+    "task_id": "HumanEval/57"
+  },
+  "latency_seconds": 119.0114338467829,
+  "usage": {
+    "input_tokens": 9446,
+    "cached_input_tokens": null,
+    "cache_write_input_tokens": null,
+    "output_tokens": 2551,
+    "reasoning_tokens": null,
+    "total_tokens": 11997,
+    "response_models": "Qwen/Qwen2.5-32B-Instruct",
+    "api_input_cost_usd": 0.0,
+    "api_cached_input_cost_usd": 0.0,
+    "api_cache_write_cost_usd": 0.0,
+    "api_output_cost_usd": 0.0,
+    "api_cost_usd": 0,
+    "llm_calls": 11,
+    "failed_llm_calls": 0,
+    "http_attempts": 11,
+    "pricing_missing_calls": 0,
+    "p50_latency_ms": 8471.893,
+    "p95_latency_ms": 19068.603
+  },
+  "actual_agent_nums": 4
+}

@@ -1,0 +1,119 @@
+diff --git a/src/dala/llm/__init__.py b/src/dala/llm/__init__.py
+index b98702c..85651b1 100644
+--- a/src/dala/llm/__init__.py
++++ b/src/dala/llm/__init__.py
+@@ -7,12 +7,14 @@ cheap mock (for tests) or by a real API such as OpenAI.
+ from dala.llm.base import LLMBackend, LLMResponse, Message
+ from dala.llm.mock_backend import MockBackend
+ from dala.llm.registry import get_backend, list_backends, register_backend
++from dala.llm.shared_backend import SharedLLMBackend
+ 
+ __all__ = [
+     "LLMBackend",
+     "LLMResponse",
+     "Message",
+     "MockBackend",
++    "SharedLLMBackend",
+     "get_backend",
+     "list_backends",
+     "register_backend",
+diff --git a/src/dala/llm/registry.py b/src/dala/llm/registry.py
+index a6e75c5..2c43a66 100644
+--- a/src/dala/llm/registry.py
++++ b/src/dala/llm/registry.py
+@@ -25,7 +25,7 @@ def get_backend(name: str, **kwargs: Any) -> LLMBackend:
+ 
+ def list_backends() -> list:
+     """Return the set of known backend names (includes lazily registrable ones)."""
+-    return sorted(set(_REGISTRY) | {"mock", "openai", "openrouter", "hf"})
++    return sorted(set(_REGISTRY) | {"mock", "openai", "openrouter", "hf", "shared", "shared_utils"})
+ 
+ 
+ def _lazy_register(name: str) -> None:
+@@ -41,3 +41,7 @@ def _lazy_register(name: str) -> None:
+     elif name == "hf":
+         from dala.llm.hf_backend import HFBackend
+         _REGISTRY["hf"] = HFBackend
++    elif name in {"shared", "shared_utils"}:
++        from dala.llm.shared_backend import SharedLLMBackend
++        _REGISTRY["shared"] = SharedLLMBackend
++        _REGISTRY["shared_utils"] = SharedLLMBackend
+diff --git a/src/dala/models/dala_module.py b/src/dala/models/dala_module.py
+index a3d0abf..e9db755 100644
+--- a/src/dala/models/dala_module.py
++++ b/src/dala/models/dala_module.py
+@@ -102,7 +102,8 @@ class DALALightningModule(pl.LightningModule):
+ 
+     def _refresh_policy(self) -> None:
+         for i, ag in enumerate(self.agents):
+-            ag.policy.alpha = float(torch.clamp(self.alpha[i], min=1e-3).detach())
++            active_alpha = getattr(self, "_sampled_alpha", self.alpha)
++            ag.policy.alpha = float(torch.clamp(active_alpha[i], min=1e-3).detach())
+ 
+     # ------------------------------------------------------------------
+     def run_example(self, ex: Example) -> dict:
+@@ -151,21 +152,31 @@ class DALALightningModule(pl.LightningModule):
+     # bidding-policy alphas with a REINFORCE-style signal: reward = accuracy
+     # minus a cost penalty, gradient pushed into alpha via a softplus proxy.
+     def training_step(self, batch, batch_idx):
++        # The released shared log-softplus proxy cancels after batch centering.
++        # Sample a detached positive alpha vector per episode and use its actual
++        # log-probability. Evaluation still uses deterministic second-price bids.
+         rewards, log_probs = [], []
+-        for ex in batch:
+-            out = self.run_example(ex)
+-            reward = float(out["correct"]) - 1e-3 * out["tokens"] / max(1, self.cfg.budget)
+-            rewards.append(reward)
+-            # Proxy log-prob: softplus(alpha) acts as a positive weight; taking
+-            # its log gives a differentiable surrogate coupled to the reward.
+-            log_probs.append(torch.log(F.softplus(self.alpha).mean() + 1e-6))
+-
+-        r = torch.tensor(rewards, dtype=torch.float32, device=self.alpha.device)
+-        lp = torch.stack(log_probs)
+-        baseline = r.mean().detach()
+-        loss = -((r - baseline) * lp).mean()
+-        self.log("train/reward", r.mean(), prog_bar=True, batch_size=len(batch))
+-        self.log("train/loss", loss, batch_size=len(batch))
++        distribution = torch.distributions.LogNormal(
++            self.alpha.clamp_min(1e-3).log(), torch.full_like(self.alpha, 0.1))
++        try:
++            for ex in batch:
++                self._sampled_alpha = distribution.sample()
++                out = self.run_example(ex)
++                reward_fn = getattr(self, "reward_fn", None)
++                accuracy = reward_fn(ex, out) if reward_fn else float(out["correct"])
++                rewards.append(accuracy - 1e-3 * out["tokens"] / max(1, self.cfg.budget))
++                log_probs.append(distribution.log_prob(self._sampled_alpha).sum())
++        finally:
++            if hasattr(self, "_sampled_alpha"): del self._sampled_alpha
++            self._refresh_policy()
++        r = torch.tensor(rewards, dtype=self.alpha.dtype, device=self.alpha.device)
++        # Leave-one-out baseline is independent of each episode's sampled action.
++        baseline = (r.sum()-r)/(len(r)-1) if len(r)>1 else torch.zeros_like(r)
++        loss = -((r-baseline).detach()*torch.stack(log_probs)).mean()
++        self.last_training_rewards = rewards
++        if getattr(self, "_trainer", None) is not None:
++            self.log("train/reward", r.mean(), batch_size=len(batch))
++            self.log("train/loss", loss, batch_size=len(batch))
+         return loss
+ 
+     def validation_step(self, batch, batch_idx):
+diff --git a/src/dala/utils/answer_parsing.py b/src/dala/utils/answer_parsing.py
+index 79ec5a4..1f68d61 100644
+--- a/src/dala/utils/answer_parsing.py
++++ b/src/dala/utils/answer_parsing.py
+@@ -6,10 +6,10 @@ from typing import Optional
+ 
+ 
+ _MCQ_PATTERNS = [
+-    re.compile(r"answer\s*(?:is|:)\s*([A-D])\b", re.IGNORECASE),
+-    re.compile(r"\bfinal\s+answer\s*(?:is|:)?\s*([A-D])\b", re.IGNORECASE),
+-    re.compile(r"^\s*([A-D])\s*[\.\)\:]", re.MULTILINE),
+-    re.compile(r"\b([A-D])\b"),
++    re.compile(r"answer\s*(?:is|:)\s*([A-J])\b", re.IGNORECASE),
++    re.compile(r"\bfinal\s+answer\s*(?:is|:)?\s*([A-J])\b", re.IGNORECASE),
++    re.compile(r"^\s*([A-J])\s*[\.\)\:]", re.MULTILINE),
++    re.compile(r"\b([A-J])\b"),
+ ]
+ 
+ 
