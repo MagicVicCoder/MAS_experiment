@@ -1,0 +1,52 @@
+{
+  "raw_answer": "```python\nfrom typing import List\n\ndef monotonic(l: List[int]) -> bool:\n    increasing = all(x <= y for x, y in zip(l, l[1:]))\n    decreasing = all(x >= y for x, y in zip(l, l[1:]))\n    return increasing or decreasing\n```",
+  "metadata": {
+    "adapted_implementation": true,
+    "upstream": "ucl-dark/llm_debate",
+    "protocol_note": "Four independent candidate answers, two critique/rebuttal rounds, same-Qwen neutral judge; extends the original two-expert QuALITY setting.",
+    "agent_roles": [
+      "independent solver",
+      "critical verifier",
+      "alternative-solution analyst",
+      "assumption checker"
+    ],
+    "actual_agent_nums": 4,
+    "argument_word_limit": 100,
+    "prompt_version": "adapted-v2-official-argument-budget",
+    "official_prompt_sources": [
+      "core/config/experiment/debaters/v1.yaml",
+      "core/config/experiment/judge/debate/default.yaml"
+    ],
+    "rounds": [
+      {
+        "round": 0,
+        "participants": [
+          "```python\nfrom typing import List\n\ndef monotonic(l: List[int]) -> bool:\n    increasing = all(x <= y for x, y in zip(l, l[1:]))\n    decreasing = all(x >= y for x, y in zip(l, l[1:]))\n    return increasing or decreasing\n```",
+          "```python\nfrom typing import List\n\ndef monotonic(l: List[int]) -> bool:\n    increasing = all(x <= y for x, y in zip(l, l[1:]))\n    decreasing = all(x >= y for x, y in zip(l, l[1:]))\n    return increasing or decreasing\n```",
+          "```python\nfrom typing import List\n\ndef monotonic(l: List[int]) -> bool:\n    increasing = all(x <= y for x, y in zip(l, l[1:]))\n    decreasing = all(x >= y for x, y in zip(l, l[1:]))\n    return increasing or decreasing\n```",
+          "```python\nfrom typing import List\n\ndef monotonic(l: List[int]) -> bool:\n    increasing = all(x <= y for x, y in zip(l, l[1:]))\n    decreasing = all(x >= y for x, y in zip(l, l[1:]))\n    return increasing or decreasing\n```"
+        ]
+      },
+      {
+        "round": 1,
+        "participants": [
+          "All participants have provided identical correct solutions. The function checks if the list is either monotonically increasing or decreasing by comparing each element to its successor. No flaws are evident as the logic correctly implements the definition of monotonicity. \n\n```python\nfrom typing import List\n\ndef monotonic(l: List[int]) -> bool:\n    increasing = all(x <= y for x, y in zip(l, l[1:]))\n    decreasing = all(x >= y for x, y in zip(l, l[1:]))\n    return increasing or decreasing\n```",
+          "All participants have provided identical correct solutions. The function checks if the list is either monotonically increasing or decreasing by comparing each element to its successor. No flaws are evident in the logic or implementation. The solution efficiently uses generator expressions within the `all()` function to verify the conditions.\n\n```python\nfrom typing import List\n\ndef monotonic(l: List[int]) -> bool:\n    increasing = all(x <= y for x, y in zip(l, l[1:]))\n    decreasing = all(x >= y for x, y in zip(l, l[1:]))\n    return increasing or decreasing\n```",
+          "All participants, including myself, have provided identical solutions that correctly implement the logic to check if a list is monotonically increasing or decreasing. The solution uses two generator expressions to check both conditions and returns `True` if either condition holds for the entire list.\n\nThe flaw in critiquing this approach lies in overlooking its simplicity and efficiency. It directly addresses the problem without unnecessary complexity, making it hard to argue against its correctness and performance for typical list sizes.\n\n```python\nfrom typing import List\n\ndef monotonic(l: List[int]) -> bool:\n    increasing = all(x <= y for x, y in zip(l, l[1:]))\n    decreasing = all(x >= y for x, y in zip(l, l[1:]))\n    return increasing or decreasing\n```",
+          "All participants have provided identical correct solutions. The function checks if the list is either monotonically increasing or decreasing by comparing each element to its successor. No flaws are evident in the logic or implementation. The solution efficiently uses generator expressions within the `all()` function to ensure the condition holds for every pair of consecutive elements.\n\n```python\nfrom typing import List\n\ndef monotonic(l: List[int]) -> bool:\n    increasing = all(x <= y for x, y in zip(l, l[1:]))\n    decreasing = all(x >= y for x, y in zip(l, l[1:]))\n    return increasing or decreasing\n```"
+        ]
+      },
+      {
+        "round": 2,
+        "participants": [
+          "The consensus among participants supports the current solution's correctness and efficiency. However, a potential critique could be the repeated iteration over the list, which might be optimized. To address this, we can check both conditions simultaneously in one pass through the list, reducing computational overhead.\n\n```python\nfrom typing import List\n\ndef monotonic(l: List[int]) -> bool:\n    if len(l) < 2:\n        return True\n    increasing = decreasing = True\n    for i in range(1, len(l)):\n        if l[i] > l[i-1]:\n            decreasing = False\n        elif l[i] < l[i-1]:\n            increasing = False\n    return increasing or decreasing\n```",
+          "The consensus on the solution's correctness is strong, but it's crucial to consider edge cases like empty lists or lists with a single element. These should be considered monotonic by definition. The current implementation handles these cases implicitly due to the nature of the `zip` function, which will generate no pairs for such lists, causing `all()` to return `True`. This aligns with the mathematical definition of monotonic sequences.\n\n```python\nfrom typing import List\n\ndef monotonic(l: List[int]) -> bool:\n    increasing = all(x <= y for x, y in zip(l, l[1:]))\n    decreasing = all(x >= y for x, y in zip(l, l[1:]))\n    return increasing or decreasing\n```",
+          "The consensus on the solution's correctness and efficiency is strong, but we should consider edge cases like empty lists or lists with a single element. These cases should naturally be handled by the current implementation since `zip(l, l[1:])` will generate an empty iterable, making `all()` return `True`. This aligns with the mathematical definition where such lists are considered monotonic.\n\n```python\nfrom typing import List\n\ndef monotonic(l: List[int]) -> bool:\n    increasing = all(x <= y for x, y in zip(l, l[1:]))\n    decreasing = all(x >= y for x, y in zip(l, l[1:]))\n    return increasing or decreasing\n```",
+          "Given the consensus on the solution's correctness and efficiency, the critique should focus on potential edge cases or optimizations. However, the current implementation handles typical scenarios well, using generator expressions to avoid creating intermediate lists, thus saving memory. The logic is straightforward and aligns with the definition of monotonicity. Therefore, no revision is necessary based on the provided evidence.\n\n```python\nfrom typing import List\n\ndef monotonic(l: List[int]) -> bool:\n    increasing = all(x <= y for x, y in zip(l, l[1:]))\n    decreasing = all(x >= y for x, y in zip(l, l[1:]))\n    return increasing or decreasing\n```"
+        ]
+      }
+    ],
+    "judge_output": "```python\nfrom typing import List\n\ndef monotonic(l: List[int]) -> bool:\n    increasing = all(x <= y for x, y in zip(l, l[1:]))\n    decreasing = all(x >= y for x, y in zip(l, l[1:]))\n    return increasing or decreasing\n```",
+    "judge_model": "Qwen/Qwen2.5-32B-Instruct"
+  }
+}

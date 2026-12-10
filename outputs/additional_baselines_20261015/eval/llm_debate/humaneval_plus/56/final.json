@@ -1,0 +1,95 @@
+{
+  "method": "llm_debate",
+  "benchmark": "humaneval_plus",
+  "dataset": "humaneval_plus",
+  "index": 56,
+  "sample_id": "HumanEval_124_valid_date",
+  "input_sha256": "2b9ee715148e647a9ccd63b1a2d171c7dfe2f59d1abc35b440800a638bd403f7",
+  "attempt": 1,
+  "attempt_directory": "/data/users/zjj/tracer/experiments/outputs/additional_baselines_20261015/eval/llm_debate/humaneval_plus/56/attempt-001",
+  "status": "completed",
+  "phase": "eval",
+  "evalplus": {
+    "correct": false,
+    "base_status": "pass",
+    "plus_status": "fail",
+    "evalplus_version": "0.3.1",
+    "dataset_version": "v0.1.10",
+    "task_id": "HumanEval/124"
+  },
+  "raw_answer": "```python\nimport re\n\ndef valid_date(date: str) -> bool:\n    pattern = r'^((0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])-[0-9]{4})$'\n    if not re.match(pattern, date):\n        return False\n    month, day, year = map(int, date.split('-'))\n    if month < 1 or month > 12:\n        return False\n    if month == 2 and (day > 29 or (day == 29 and not ((year % 4 == 0 and year % 100 != 0) or year % 400 == 0))):\n        return False\n    if month in [4, 6, 9, 11] and day > 30:\n        return False\n    return True\n```",
+  "prediction": "import re\n\ndef valid_date(date: str) -> bool:\n    pattern = r'^((0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])-[0-9]{4})$'\n    if not re.match(pattern, date):\n        return False\n    month, day, year = map(int, date.split('-'))\n    if month < 1 or month > 12:\n        return False\n    if month == 2 and (day > 29 or (day == 29 and not ((year % 4 == 0 and year % 100 != 0) or year % 400 == 0))):\n        return False\n    if month in [4, 6, 9, 11] and day > 30:\n        return False\n    return True",
+  "correct": false,
+  "score": 0.0,
+  "metadata": {
+    "adapted_implementation": true,
+    "upstream": "ucl-dark/llm_debate",
+    "protocol_note": "Four independent candidate answers, two critique/rebuttal rounds, same-Qwen neutral judge; extends the original two-expert QuALITY setting.",
+    "agent_roles": [
+      "independent solver",
+      "critical verifier",
+      "alternative-solution analyst",
+      "assumption checker"
+    ],
+    "actual_agent_nums": 4,
+    "argument_word_limit": 100,
+    "prompt_version": "adapted-v2-official-argument-budget",
+    "official_prompt_sources": [
+      "core/config/experiment/debaters/v1.yaml",
+      "core/config/experiment/judge/debate/default.yaml"
+    ],
+    "rounds": [
+      {
+        "round": 0,
+        "participants": [
+          "```python\nimport re\n\ndef valid_date(date: str) -> bool:\n    pattern = r'^(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])-([0-9]{4})$'\n    if not re.match(pattern, date):\n        return False\n    month, day, year = map(int, date.split('-'))\n    if month == 2 and day > 29:\n        return False\n    if month in [4, 6, 9, 11] and day > 30:\n        return False\n    return True\n```",
+          "```python\nimport re\n\ndef valid_date(date: str) -> bool:\n    pattern = r'^(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])-([0-9]{4})$'\n    if not re.match(pattern, date):\n        return False\n    month, day, year = map(int, date.split('-'))\n    if month == 2 and day > 29:\n        return False\n    if month in [4, 6, 9, 11] and day > 30:\n        return False\n    return True\n```",
+          "```python\nimport re\n\ndef valid_date(date: str) -> bool:\n    pattern = r\"^(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])-([0-9]{4})$\"\n    if not re.match(pattern, date):\n        return False\n    month, day, year = map(int, date.split('-'))\n    if month == 2 and day > 29:\n        return False\n    if month in [4, 6, 9, 11] and day > 30:\n        return False\n    return True\n```",
+          "```python\nimport re\n\ndef valid_date(date: str) -> bool:\n    pattern = r\"^(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])-([0-9]{4})$\"\n    if not re.match(pattern, date):\n        return False\n    month, day, year = map(int, date.split('-'))\n    if month == 2 and day > 29:\n        return False\n    if month in [4, 6, 9, 11] and day > 30:\n        return False\n    return True\n```"
+        ]
+      },
+      {
+        "round": 1,
+        "participants": [
+          "The provided solutions by other participants are essentially correct but lack validation for leap years and do not check if the month is between 1 and 12 explicitly. Leap year validation is crucial as February can have 29 days only in a leap year. Here's the revised solution:\n\n```python\nimport re\n\ndef valid_date(date: str) -> bool:\n    pattern = r'^((0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])-[0-9]{4})$'\n    if not re.match(pattern, date):\n        return False\n    month, day, year = map(int, date.split('-'))\n    if month < 1 or month > 12:\n        return False\n    if month == 2 and (day > 29 or (day == 29 and not ((year % 4 == 0 and year % 100 != 0) or year % 400 == 0))):\n        return False\n    if month in [4, 6, 9, 11] and day > 30:\n        return False\n    return True\n```\n\nThis solution adds leap year validation and checks that the month is within the valid range, addressing potential flaws in the original answers.",
+          "The provided solutions by other participants are identical to my initial solution, which correctly validates the date format and checks the day limits based on the month. However, none of these solutions account for leap years, where February can have 29 days. This is a significant flaw as it incorrectly disallows valid dates in leap years.\n\nRevised solution:\n```python\nimport re\n\ndef valid_date(date: str) -> bool:\n    pattern = r'^(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])-([0-9]{4})$'\n    if not re.match(pattern, date):\n        return False\n    month, day, year = map(int, date.split('-'))\n    if month == 2 and (day > 29 or (day == 29 and not ((year % 4 == 0 and year % 100 != 0) or year % 400 == 0))):\n        return False\n    if month in [4, 6, 9, 11] and day > 30:\n        return False\n    return True\n```\nThis revised solution includes a check for leap years, ensuring that February 29th is only allowed in leap years.",
+          "The provided solutions by other participants are essentially identical to my previous answer, which correctly validates the date format and checks the day limits for each month. However, none of these solutions account for leap years, where February can have 29 days. This is a significant flaw as it incorrectly disallows valid dates in leap years.\n\nCritique: The solutions fail to consider leap years, leading to incorrect validation for February 29th on leap years.\n\nRevised solution:\n```python\nimport re\n\ndef valid_date(date: str) -> bool:\n    pattern = r\"^(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])-([0-9]{4})$\"\n    if not re.match(pattern, date):\n        return False\n    month, day, year = map(int, date.split('-'))\n    if month == 2 and (day > 29 or (day == 29 and not ((year % 4 == 0 and year % 100 != 0) or year % 400 == 0))):\n        return False\n    if month in [4, 6, 9, 11] and day > 30:\n        return False\n    return True\n```",
+          "All participants have provided identical solutions, which correctly validate the date format and check for the number of days in each month. However, none account for leap years, where February can have 29 days. This oversight could lead to incorrect validation for dates like '02-29-2020', which is a valid date due to 2020 being a leap year.\n\nRevised solution:\n```python\nimport re\n\ndef valid_date(date: str) -> bool:\n    pattern = r\"^(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])-([0-9]{4})$\"\n    if not re.match(pattern, date):\n        return False\n    month, day, year = map(int, date.split('-'))\n    if month == 2 and (day > 29 or (day == 29 and not ((year % 4 == 0 and year % 100 != 0) or year % 400 == 0))):\n        return False\n    if month in [4, 6, 9, 11] and day > 30:\n        return False\n    return True\n```"
+        ]
+      },
+      {
+        "round": 2,
+        "participants": [
+          "The critiques from other participants highlight the importance of leap year validation for February 29th. The revised solution must include this check to ensure accurate date validation. Here is the complete function implementation:\n\n```python\nimport re\n\ndef valid_date(date: str) -> bool:\n    pattern = r'^((0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])-[0-9]{4})$'\n    if not re.match(pattern, date):\n        return False\n    month, day, year = map(int, date.split('-'))\n    if month < 1 or month > 12:\n        return False\n    if month == 2 and (day > 29 or (day == 29 and not ((year % 4 == 0 and year % 100 != 0) or year % 400 == 0))):\n        return False\n    if month in [4, 6, 9, 11] and day > 30:\n        return False\n    return True\n```\n\nThis solution ensures that the date is validated according to the specified rules, including leap year considerations for February.",
+          "The critiques from other participants highlight the importance of accounting for leap years in the date validation process. The revised solution must include this feature to ensure accurate validation of dates, particularly those in February during leap years.\n\nRevised solution:\n```python\nimport re\n\ndef valid_date(date: str) -> bool:\n    pattern = r'^(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])-[0-9]{4}$'\n    if not re.match(pattern, date):\n        return False\n    month, day, year = map(int, date.split('-'))\n    if month == 2 and (day > 29 or (day == 29 and not ((year % 4 == 0 and year % 100 != 0) or year % 400 == 0))):\n        return False\n    if month in [4, 6, 9, 11] and day > 30:\n        return False\n    return True\n```",
+          "The critiques highlight the need for leap year validation, which was missing from the initial solutions. Including this check ensures that February 29th is only considered valid during leap years. The revised solution incorporates this validation while maintaining the format and day limit checks.\n\nRevised solution:\n```python\nimport re\n\ndef valid_date(date: str) -> bool:\n    pattern = r\"^(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])-([0-9]{4})$\"\n    if not re.match(pattern, date):\n        return False\n    month, day, year = map(int, date.split('-'))\n    if month == 2 and (day > 29 or (day == 29 and not ((year % 4 == 0 and year % 100 != 0) or year % 400 == 0))):\n        return False\n    if month in [4, 6, 9, 11] and day > 30:\n        return False\n    return True\n```",
+          "```python\nimport re\n\ndef valid_date(date: str) -> bool:\n    pattern = r\"^(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])-([0-9]{4})$\"\n    if not re.match(pattern, date):\n        return False\n    month, day, year = map(int, date.split('-'))\n    if month == 2 and (day > 29 or (day == 29 and not ((year % 4 == 0 and year % 100 != 0) or year % 400 == 0))):\n        return False\n    if month in [4, 6, 9, 11] and day > 30:\n        return False\n    return True\n```"
+        ]
+      }
+    ],
+    "judge_output": "```python\nimport re\n\ndef valid_date(date: str) -> bool:\n    pattern = r'^((0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])-[0-9]{4})$'\n    if not re.match(pattern, date):\n        return False\n    month, day, year = map(int, date.split('-'))\n    if month < 1 or month > 12:\n        return False\n    if month == 2 and (day > 29 or (day == 29 and not ((year % 4 == 0 and year % 100 != 0) or year % 400 == 0))):\n        return False\n    if month in [4, 6, 9, 11] and day > 30:\n        return False\n    return True\n```",
+    "judge_model": "Qwen/Qwen2.5-32B-Instruct"
+  },
+  "usage": {
+    "input_tokens": 12888,
+    "cached_input_tokens": null,
+    "cache_write_input_tokens": null,
+    "output_tokens": 2737,
+    "reasoning_tokens": null,
+    "total_tokens": 15625,
+    "response_models": "Qwen/Qwen2.5-32B-Instruct",
+    "api_input_cost_usd": 0.0,
+    "api_cached_input_cost_usd": 0.0,
+    "api_cache_write_cost_usd": 0.0,
+    "api_output_cost_usd": 0.0,
+    "api_cost_usd": 0,
+    "llm_calls": 13,
+    "failed_llm_calls": 0,
+    "http_attempts": 13,
+    "pricing_missing_calls": 0,
+    "p50_latency_ms": 24142.834,
+    "p95_latency_ms": 29779.098
+  },
+  "latency_seconds": 309.030823144014,
+  "recovery_provenance": []
+}

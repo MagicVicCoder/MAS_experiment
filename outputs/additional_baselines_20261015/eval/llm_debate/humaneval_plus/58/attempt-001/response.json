@@ -1,0 +1,52 @@
+{
+  "raw_answer": "```python\ndef anti_shuffle(s: str) -> str:\n    def sort_word(word):\n        letters = sorted([c for c in word if c.isalpha()])\n        return ''.join(letters.pop(0) if c.isalpha() else c for c in word)\n    return ' '.join(sort_word(word) for word in s.split(' '))\n```",
+  "metadata": {
+    "adapted_implementation": true,
+    "upstream": "ucl-dark/llm_debate",
+    "protocol_note": "Four independent candidate answers, two critique/rebuttal rounds, same-Qwen neutral judge; extends the original two-expert QuALITY setting.",
+    "agent_roles": [
+      "independent solver",
+      "critical verifier",
+      "alternative-solution analyst",
+      "assumption checker"
+    ],
+    "actual_agent_nums": 4,
+    "argument_word_limit": 100,
+    "prompt_version": "adapted-v2-official-argument-budget",
+    "official_prompt_sources": [
+      "core/config/experiment/debaters/v1.yaml",
+      "core/config/experiment/judge/debate/default.yaml"
+    ],
+    "rounds": [
+      {
+        "round": 0,
+        "participants": [
+          "```python\ndef anti_shuffle(s: str) -> str:\n    return ' '.join(''.join(sorted(word)) for word in s.split(' '))\n```",
+          "```python\ndef anti_shuffle(s: str) -> str:\n    return ' '.join(''.join(sorted(word)) for word in s.split(' '))\n```",
+          "```python\ndef anti_shuffle(s: str) -> str:\n    return ' '.join(''.join(sorted(word)) for word in s.split(' '))\n```",
+          "```python\ndef anti_shuffle(s: str) -> str:\n    return ' '.join(''.join(sorted(word)) for word in s.split(' '))\n```"
+        ]
+      },
+      {
+        "round": 1,
+        "participants": [
+          "The provided solutions from all participants, including my previous answer, are correct and effectively solve the problem as stated. However, the prompt specifies maintaining the order of words and blank spaces but does not explicitly address punctuation or special characters. The current solution treats these as part of the words, which may not align with some interpretations of \"words.\" To robustly handle all cases, we should clarify if punctuation should be sorted within words or kept in place. Without this clarification, the current solution stands as correct.\n\n```python\ndef anti_shuffle(s: str) -> str:\n    return ' '.join(''.join(sorted(word)) for word in s.split(' '))\n```",
+          "The provided solutions from all participants, including my previous answer, have a flaw: they do not preserve non-alphabetic characters in their original positions. The problem statement requires maintaining the order of words and blank spaces but does not specify handling of punctuation or special characters. To address this, we need to sort only alphabetic characters while keeping others in place.\n\n```python\ndef anti_shuffle(s: str) -> str:\n    def sort_word(word):\n        letters = sorted([c for c in word if c.isalpha()])\n        return ''.join(letters.pop(0) if c.isalpha() else c for c in word)\n    return ' '.join(sort_word(word) for word in s.split(' '))\n```",
+          "The provided solutions from all participants, including my previous answer, have a critical flaw: they do not preserve non-alphabetic characters in their original positions within each word. The problem statement requires maintaining the order of words and blank spaces but does not specify handling of special characters or digits within words. To address this, we need to sort only alphabetic characters while keeping others in place.\n\n```python\ndef anti_shuffle(s: str) -> str:\n    def sort_word(word):\n        letters = sorted([c for c in word if c.isalpha()])\n        return ''.join(letters.pop(0) if c.isalpha() else c for c in word)\n    return ' '.join(sort_word(word) for word in s.split(' '))\n```",
+          "All participants have provided the same solution, which correctly addresses the problem statement by sorting each word individually while maintaining the overall structure of the sentence. However, the examples given in the prompt suggest that non-alphabetic characters should remain in their original positions. The current solution does not account for this requirement, as it sorts all characters, including punctuation and spaces, which is a flaw.\n\nRevised solution:\n```python\ndef anti_shuffle(s: str) -> str:\n    def sort_word(word):\n        letters = sorted([c for c in word if c.isalpha()])\n        return ''.join(letters.pop(0) if c.isalpha() else c for c in word)\n    return ' '.join(sort_word(word) for word in s.split(' '))\n```"
+        ]
+      },
+      {
+        "round": 2,
+        "participants": [
+          "The critique highlights the importance of distinguishing between alphabetic and non-alphabetic characters during the sorting process. The revised solution correctly identifies and sorts only the alphabetic characters within each word, ensuring that other characters retain their original positions. This approach adheres more closely to the intended behavior as suggested by the examples in the prompt.\n\n```python\ndef anti_shuffle(s: str) -> str:\n    def sort_word(word):\n        letters = sorted([c for c in word if c.isalpha()])\n        return ''.join(letters.pop(0) if c.isalpha() else c for c in word)\n    return ' '.join(sort_word(word) for word in s.split(' '))\n```",
+          "The critique highlights the importance of handling non-alphabetic characters correctly. The revised solution ensures that only alphabetic characters are sorted, while other characters retain their original positions. This approach adheres more closely to the problem's requirements and handles edge cases involving punctuation and special characters.\n\n```python\ndef anti_shuffle(s: str) -> str:\n    def sort_word(word):\n        letters = sorted([c for c in word if c.isalpha()])\n        return ''.join(letters.pop(0) if c.isalpha() else c for c in word)\n    return ' '.join(sort_word(word) for word in s.split(' '))\n```",
+          "The critique highlights the importance of handling non-alphabetic characters correctly. The revised solution ensures that only alphabetic characters are sorted, while other characters retain their original positions. This approach adheres more closely to the intended behavior implied by the examples.\n\n```python\ndef anti_shuffle(s: str) -> str:\n    def sort_word(word):\n        letters = sorted([c for c in word if c.isalpha()])\n        return ''.join(letters.pop(0) if c.isalpha() else c for c in word)\n    return ' '.join(sort_word(word) for word in s.split(' '))\n```",
+          "The critique highlights the importance of preserving non-alphabetic characters in their original positions, which was overlooked in the initial solution. This adjustment ensures that punctuation and spaces are maintained as per the problem's requirements. The revised solution correctly handles this by sorting only the alphabetic characters within each word while leaving other characters unchanged.\n\n```python\ndef anti_shuffle(s: str) -> str:\n    def sort_word(word):\n        letters = sorted([c for c in word if c.isalpha()])\n        return ''.join(letters.pop(0) if c.isalpha() else c for c in word)\n    return ' '.join(sort_word(word) for word in s.split(' '))\n```"
+        ]
+      }
+    ],
+    "judge_output": "```python\ndef anti_shuffle(s: str) -> str:\n    def sort_word(word):\n        letters = sorted([c for c in word if c.isalpha()])\n        return ''.join(letters.pop(0) if c.isalpha() else c for c in word)\n    return ' '.join(sort_word(word) for word in s.split(' '))\n```",
+    "judge_model": "Qwen/Qwen2.5-32B-Instruct"
+  }
+}

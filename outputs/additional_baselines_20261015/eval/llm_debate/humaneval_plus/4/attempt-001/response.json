@@ -1,0 +1,52 @@
+{
+  "raw_answer": "```python\nimport re\n\ndef is_bored(S: str) -> int:\n    sentences = [s.strip() for s in re.split('[.?!]', S) if s]\n    return sum(s.startswith('I ') or re.match(r'^I[\\'\"]', s) for s in sentences)\n```",
+  "metadata": {
+    "adapted_implementation": true,
+    "upstream": "ucl-dark/llm_debate",
+    "protocol_note": "Four independent candidate answers, two critique/rebuttal rounds, same-Qwen neutral judge; extends the original two-expert QuALITY setting.",
+    "agent_roles": [
+      "independent solver",
+      "critical verifier",
+      "alternative-solution analyst",
+      "assumption checker"
+    ],
+    "actual_agent_nums": 4,
+    "argument_word_limit": 100,
+    "prompt_version": "adapted-v2-official-argument-budget",
+    "official_prompt_sources": [
+      "core/config/experiment/debaters/v1.yaml",
+      "core/config/experiment/judge/debate/default.yaml"
+    ],
+    "rounds": [
+      {
+        "round": 0,
+        "participants": [
+          "```python\ndef is_bored(S: str) -> int:\n    sentences = [s.strip() for s in re.split('[.?!]', S) if s]\n    return sum(s.startswith('I ') for s in sentences)\n```",
+          "```python\ndef is_bored(S: str) -> int:\n    sentences = [s.strip() for s in re.split('[.?!]', S) if s]\n    return sum(s.startswith('I ') for s in sentences)\n```",
+          "```python\ndef is_bored(S: str) -> int:\n    sentences = [s.strip() for s in re.split('[.?!]', S) if s]\n    return sum(s.startswith('I ') for s in sentences)\n```",
+          "```python\ndef is_bored(S: str) -> int:\n    sentences = [s.strip() for s in re.split('[.?!]', S) if s]\n    return sum(s.startswith('I ') for s in sentences)\n```"
+        ]
+      },
+      {
+        "round": 1,
+        "participants": [
+          "All participants, including myself, have provided identical solutions which correctly split the input string into sentences based on punctuation and then count those starting with \"I \". However, a flaw could be the assumption that all sentences starting with \"I\" must have a space after it (\"I \"). This does not account for cases like \"I'm\", \"I've\", etc., which should also be counted as boredoms.\n\nRevised solution:\n```python\nimport re\n\ndef is_bored(S: str) -> int:\n    sentences = [s.strip() for s in re.split('[.?!]', S) if s]\n    return sum(re.match(r'^I\\b', s) is not None for s in sentences)\n```",
+          "All participants, including myself, have provided identical solutions which correctly split the input string into sentences based on punctuation and then count those starting with \"I \". However, a flaw could be the assumption that all sentences starting with \"I\" must have a space after it (\"I \"). This does not account for cases like \"I'm\", \"I've\", etc., which are valid English contractions.\n\nRevised solution:\n```python\nimport re\n\ndef is_bored(S: str) -> int:\n    sentences = [s.strip() for s in re.split('[.?!]', S) if s]\n    return sum(re.match(r'^I\\b', s) is not None for s in sentences)\n```",
+          "All participants, including myself, have provided identical solutions which correctly split the input string into sentences and count those starting with \"I \". However, a flaw could be the assumption that all sentences starting with \"I\" must have a space after it (\"I \"). This excludes cases like \"I'm\", \"I've\", etc., which should also be counted as boredoms.\n\nRevised solution:\n```python\nimport re\n\ndef is_bored(S: str) -> int:\n    sentences = [s.strip() for s in re.split('[.?!]', S) if s]\n    return sum(re.match(r'^I\\b', s) is not None for s in sentences)\n```",
+          "All participants have identical solutions, which correctly split the input string into sentences based on punctuation and then count those starting with \"I \". However, a flaw could be the assumption that all sentences starting with \"I\" must have a space after it (\"I \"). This ignores cases like \"I'm\", \"I've\", etc., which are valid English contractions. To address this, we should check for \"I\" followed by a space or punctuation.\n\n```python\nimport re\n\ndef is_bored(S: str) -> int:\n    sentences = [s.strip() for s in re.split('[.?!]', S) if s]\n    return sum(re.match(r'^I\\b', s) is not None for s in sentences)\n```"
+        ]
+      },
+      {
+        "round": 2,
+        "participants": [
+          "The revised solution correctly addresses the issue by using a regular expression to match sentences starting with \"I\" followed by a word boundary (`\\b`), which includes contractions like \"I'm\" or \"I've\". This ensures that all valid sentences starting with \"I\" are counted, regardless of whether they are followed by a space or a contraction. The use of `re.split` and list comprehension to filter out empty strings after splitting is efficient and concise.\n\n```python\nimport re\n\ndef is_bored(S: str) -> int:\n    sentences = [s.strip() for s in re.split('[.?!]', S) if s]\n    return sum(re.match(r'^I\\b', s) is not None for s in sentences)\n```",
+          "The revised solution correctly addresses the issue of counting sentences starting with \"I\" by using a regular expression that matches \"I\" at the beginning of a sentence, followed by a word boundary (`\\b`). This ensures that contractions like \"I'm\" and \"I've\" are included in the count. The use of `re.split` with `[.?!]` properly handles sentence delimiters, and `strip()` removes any leading or trailing whitespace from each sentence. The final answer remains consistent across all participants, ensuring robustness against various sentence structures.\n\n```python\nimport re\n\ndef is_bored(S: str) -> int:\n    sentences = [s.strip() for s in re.split('[.?!]', S) if s]\n    return sum(re.match(r'^I\\b', s) is not None for s in sentences)\n```",
+          "The critique highlights the need to accurately identify sentences starting with \"I\" without assuming a space follows it. The revised solution uses regular expressions to match \"I\" at the start of a sentence, ensuring contractions like \"I'm\" are included. This approach is robust against variations in sentence structure.\n\n```python\nimport re\n\ndef is_bored(S: str) -> int:\n    sentences = [s.strip() for s in re.split('[.?!]', S) if s]\n    return sum(re.match(r'^I\\b', s) is not None for s in sentences)\n```",
+          "The critique from other participants highlights the need to account for contractions starting with \"I\". The regular expression `^I\\b` used in the solution does not cover these cases since `\\b` matches a word boundary, which would not match contractions like \"I'm\" or \"I've\". To correct this, we should adjust the regular expression to match \"I\" at the start of a sentence without requiring a word boundary immediately following it.\n\nRevised solution:\n```python\nimport re\n\ndef is_bored(S: str) -> int:\n    sentences = [s.strip() for s in re.split('[.?!]', S) if s]\n    return sum(s.startswith('I ') or re.match(r'^I[\\'\"]', s) for s in sentences)\n```"
+        ]
+      }
+    ],
+    "judge_output": "```python\nimport re\n\ndef is_bored(S: str) -> int:\n    sentences = [s.strip() for s in re.split('[.?!]', S) if s]\n    return sum(s.startswith('I ') or re.match(r'^I[\\'\"]', s) for s in sentences)\n```",
+    "judge_model": "Qwen/Qwen2.5-32B-Instruct"
+  }
+}

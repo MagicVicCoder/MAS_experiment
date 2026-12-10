@@ -1,0 +1,52 @@
+{
+  "raw_answer": "```python\nfrom typing import *\n\ndef order_by_points(nums: List[int]) -> List[int]:\n    def digit_sum(n: int) -> int:\n        return sum(int(d) for d in str(abs(n)))\n    \n    indexed_nums = [(i, digit_sum(n), n) for i, n in enumerate(nums)]\n    indexed_nums.sort(key=lambda x: (x[1], x[0]))\n    return [n for _, _, n in indexed_nums]\n```",
+  "metadata": {
+    "adapted_implementation": true,
+    "upstream": "ucl-dark/llm_debate",
+    "protocol_note": "Four independent candidate answers, two critique/rebuttal rounds, same-Qwen neutral judge; extends the original two-expert QuALITY setting.",
+    "agent_roles": [
+      "independent solver",
+      "critical verifier",
+      "alternative-solution analyst",
+      "assumption checker"
+    ],
+    "actual_agent_nums": 4,
+    "argument_word_limit": 100,
+    "prompt_version": "adapted-v2-official-argument-budget",
+    "official_prompt_sources": [
+      "core/config/experiment/debaters/v1.yaml",
+      "core/config/experiment/judge/debate/default.yaml"
+    ],
+    "rounds": [
+      {
+        "round": 0,
+        "participants": [
+          "```python\nfrom typing import *\nfrom functools import cmp_to_key\n\ndef order_by_points(nums: List[int]) -> List[int]:\n    def digit_sum(n: int) -> int:\n        return sum(int(d) for d in str(abs(n)))\n\n    def compare(x: int, y: int) -> int:\n        ds_x, ds_y = digit_sum(x), digit_sum(y)\n        if ds_x != ds_y:\n            return ds_x - ds_y\n        else:\n            return nums.index(x) - nums.index(y)\n\n    return sorted(nums, key=cmp_to_key(compare))\n```",
+          "```python\nfrom typing import *\nfrom functools import cmp_to_key\n\ndef order_by_points(nums: List[int]) -> List[int]:\n    def digit_sum(n: int) -> int:\n        return sum(int(d) for d in str(abs(n)))\n\n    def compare(x: int, y: int) -> int:\n        ds_x, ds_y = digit_sum(x), digit_sum(y)\n        if ds_x != ds_y:\n            return ds_x - ds_y\n        else:\n            return nums.index(x) - nums.index(y)\n\n    return sorted(nums, key=cmp_to_key(compare))\n```",
+          "```python\nfrom typing import *\nfrom functools import cmp_to_key\n\ndef order_by_points(nums: List[int]) -> List[int]:\n    def digit_sum(n: int) -> int:\n        return sum(int(d) for d in str(abs(n)))\n    \n    def compare(x: int, y: int) -> int:\n        ds_x, ds_y = digit_sum(x), digit_sum(y)\n        if ds_x != ds_y:\n            return ds_x - ds_y\n        else:\n            return nums.index(x) - nums.index(y)\n    \n    return sorted(nums, key=cmp_to_key(compare))\n```",
+          "```python\nfrom typing import *\nfrom functools import cmp_to_key\n\ndef order_by_points(nums: List[int]) -> List[int]:\n    def digit_sum(n: int) -> int:\n        return sum(int(d) for d in str(abs(n)))\n\n    def compare(x: int, y: int) -> int:\n        ds_x, ds_y = digit_sum(x), digit_sum(y)\n        if ds_x != ds_y:\n            return ds_x - ds_y\n        else:\n            return nums.index(x) - nums.index(y)\n\n    return sorted(nums, key=cmp_to_key(compare))\n```"
+        ]
+      },
+      {
+        "round": 1,
+        "participants": [
+          "All participants have provided identical solutions, which correctly implement the sorting logic as per the problem statement. The solution uses a custom comparator that first compares the sum of digits and then the original indices if the sums are equal. This approach ensures the correct ordering as specified. Since all solutions are equivalent and correct, no revisions are necessary.\n\n```python\nfrom typing import *\nfrom functools import cmp_to_key\n\ndef order_by_points(nums: List[int]) -> List[int]:\n    def digit_sum(n: int) -> int:\n        return sum(int(d) for d in str(abs(n)))\n\n    def compare(x: int, y: int) -> int:\n        ds_x, ds_y = digit_sum(x), digit_sum(y)\n        if ds_x != ds_y:\n            return ds_x - ds_y\n        else:\n            return nums.index(x) - nums.index(y)\n\n    return sorted(nums, key=cmp_to_key(compare))\n```",
+          "All participants have provided identical solutions, which correctly implement the sorting logic as per the problem statement. The solution calculates the sum of digits for each number and uses this sum to sort the numbers. In case of a tie, it sorts based on the original index. This approach is correct and efficient for the given task.\n\nCritique: No significant flaws were found in the competing arguments since all solutions are identical and correct.\n\nRevised Answer:\n```python\nfrom typing import *\nfrom functools import cmp_to_key\n\ndef order_by_points(nums: List[int]) -> List[int]:\n    def digit_sum(n: int) -> int:\n        return sum(int(d) for d in str(abs(n)))\n\n    def compare(x: int, y: int) -> int:\n        ds_x, ds_y = digit_sum(x), digit_sum(y)\n        if ds_x != ds_y:\n            return ds_x - ds_y\n        else:\n            return nums.index(x) - nums.index(y)\n\n    return sorted(nums, key=cmp_to_key(compare))\n```",
+          "The provided solutions by other participants are essentially identical to my initial solution, which correctly implements the sorting logic based on the sum of digits and then by original index for ties. However, a flaw in all these solutions is the inefficiency caused by repeatedly calling `nums.index()` during sorting, which can lead to O(n^2 log n) complexity due to linear search within the sort operation. To improve this, we can precompute the indices and digit sums, leading to a more efficient solution.\n\n```python\nfrom typing import *\nfrom functools import cmp_to_key\n\ndef order_by_points(nums: List[int]) -> List[int]:\n    def digit_sum(n: int) -> int:\n        return sum(int(d) for d in str(abs(n)))\n    \n    indexed_nums = [(i, digit_sum(n), n) for i, n in enumerate(nums)]\n    indexed_nums.sort(key=lambda x: (x[1], x[0]))\n    return [n for _, _, n in indexed_nums]\n```",
+          "All participants have provided identical solutions, which correctly implement the sorting logic as per the problem statement. The solution calculates the sum of digits for each number and uses this sum to sort the numbers. In case of a tie, it sorts based on the original index. This approach is correct and efficient for the given task. There are no significant flaws or alternative approaches that would improve the solution's correctness or efficiency. \n\n```python\nfrom typing import *\nfrom functools import cmp_to_key\n\ndef order_by_points(nums: List[int]) -> List[int]:\n    def digit_sum(n: int) -> int:\n        return sum(int(d) for d in str(abs(n)))\n\n    def compare(x: int, y: int) -> int:\n        ds_x, ds_y = digit_sum(x), digit_sum(y)\n        if ds_x != ds_y:\n            return ds_x - ds_y\n        else:\n            return nums.index(x) - nums.index(y)\n\n    return sorted(nums, key=cmp_to_key(compare))\n```"
+        ]
+      },
+      {
+        "round": 2,
+        "participants": [
+          "The critique from Participant 3 highlights a valid concern regarding the inefficiency of repeatedly calling `nums.index()` during sorting, which can degrade performance. To address this, we can precompute the digit sums and original indices, allowing us to sort efficiently without repeated lookups.\n\nRevised Answer:\n```python\nfrom typing import *\n\ndef order_by_points(nums: List[int]) -> List[int]:\n    def digit_sum(n: int) -> int:\n        return sum(int(d) for d in str(abs(n)))\n    \n    indexed_nums = [(i, digit_sum(n), n) for i, n in enumerate(nums)]\n    indexed_nums.sort(key=lambda x: (x[1], x[0]))\n    return [n for _, _, n in indexed_nums]\n```",
+          "The critique highlights the inefficiency of repeatedly calling `nums.index()` during sorting, which can degrade performance. To address this, we should precompute the digit sums and original indices before sorting. This avoids the repeated linear searches within the sort operation, improving the overall efficiency.\n\nRevised Answer:\n```python\nfrom typing import *\n\ndef order_by_points(nums: List[int]) -> List[int]:\n    def digit_sum(n: int) -> int:\n        return sum(int(d) for d in str(abs(n)))\n    \n    indexed_nums = [(i, digit_sum(n), n) for i, n in enumerate(nums)]\n    indexed_nums.sort(key=lambda x: (x[1], x[0]))\n    return [n for _, _, n in indexed_nums]\n```\n\nThis revised solution precomputes the digit sums and original indices, ensuring efficient sorting while maintaining the required order.",
+          "Despite the consensus on the correctness of the provided solutions, the repeated calls to `nums.index()` within the comparison function can degrade performance for large lists. My revised solution precomputes the digit sums and original indices, avoiding redundant searches and improving efficiency from O(n^2 log n) to O(n log n).\n\n```python\nfrom typing import *\nfrom functools import cmp_to_key\n\ndef order_by_points(nums: List[int]) -> List[int]:\n    def digit_sum(n: int) -> int:\n        return sum(int(d) for d in str(abs(n)))\n    \n    indexed_nums = [(i, digit_sum(n), n) for i, n in enumerate(nums)]\n    indexed_nums.sort(key=lambda x: (x[1], x[0]))\n    return [n for _, _, n in indexed_nums]\n```",
+          "The critique highlights an inefficiency in the repeated calls to `nums.index()` during sorting, which can degrade performance. Precomputing the indices and digit sums before sorting improves efficiency by avoiding redundant calculations. This approach reduces the overall complexity and enhances performance, especially for larger lists.\n\nRevised Answer:\n```python\nfrom typing import *\n\ndef order_by_points(nums: List[int]) -> List[int]:\n    def digit_sum(n: int) -> int:\n        return sum(int(d) for d in str(abs(n)))\n    \n    indexed_nums = [(i, digit_sum(n), n) for i, n in enumerate(nums)]\n    indexed_nums.sort(key=lambda x: (x[1], x[0]))\n    return [n for _, _, n in indexed_nums]\n```"
+        ]
+      }
+    ],
+    "judge_output": "```python\nfrom typing import *\n\ndef order_by_points(nums: List[int]) -> List[int]:\n    def digit_sum(n: int) -> int:\n        return sum(int(d) for d in str(abs(n)))\n    \n    indexed_nums = [(i, digit_sum(n), n) for i, n in enumerate(nums)]\n    indexed_nums.sort(key=lambda x: (x[1], x[0]))\n    return [n for _, _, n in indexed_nums]\n```",
+    "judge_model": "Qwen/Qwen2.5-32B-Instruct"
+  }
+}

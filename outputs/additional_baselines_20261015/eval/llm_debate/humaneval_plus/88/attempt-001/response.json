@@ -1,0 +1,52 @@
+{
+  "raw_answer": "```python\ndef parse_nested_parens(paren_string: str) -> List[int]:\n    def max_depth(s):\n        max_d, d = 0, 0\n        for c in s:\n            if c == '(': \n                d += 1\n                max_d = max(max_d, d)\n            elif c == ')': \n                d -= 1\n        return max_d\n\n    return [max_depth(group) for group in paren_string.split()]\n```",
+  "metadata": {
+    "adapted_implementation": true,
+    "upstream": "ucl-dark/llm_debate",
+    "protocol_note": "Four independent candidate answers, two critique/rebuttal rounds, same-Qwen neutral judge; extends the original two-expert QuALITY setting.",
+    "agent_roles": [
+      "independent solver",
+      "critical verifier",
+      "alternative-solution analyst",
+      "assumption checker"
+    ],
+    "actual_agent_nums": 4,
+    "argument_word_limit": 100,
+    "prompt_version": "adapted-v2-official-argument-budget",
+    "official_prompt_sources": [
+      "core/config/experiment/debaters/v1.yaml",
+      "core/config/experiment/judge/debate/default.yaml"
+    ],
+    "rounds": [
+      {
+        "round": 0,
+        "participants": [
+          "```python\ndef parse_nested_parens(paren_string: str) -> List[int]:\n    def max_depth(s):\n        max_d, d = 0, 0\n        for c in s:\n            if c == '(': \n                d += 1\n                max_d = max(max_d, d)\n            elif c == ')': \n                d -= 1\n        return max_d\n\n    return [max_depth(group) for group in paren_string.split()]\n```",
+          "```python\ndef parse_nested_parens(paren_string: str) -> List[int]:\n    from itertools import groupby\n    \n    def max_depth(group):\n        depth = max_depth = 0\n        for char in group:\n            if char == '(':\n                depth += 1\n                max_depth = max(max_depth, depth)\n            elif char == ')':\n                depth -= 1\n        return max_depth\n    \n    return [max_depth(list(g)) for k, g in groupby(paren_string.replace(\" \", \"\"), lambda x: x != ' ') if k]\n```",
+          "```python\ndef parse_nested_parens(paren_string: str) -> List[int]:\n    def max_depth(s):\n        max_d, d = 0, 0\n        for c in s:\n            if c == '(': \n                d += 1\n                max_d = max(max_d, d)\n            elif c == ')': \n                d -= 1\n        return max_d\n    \n    return [max_depth(group) for group in paren_string.split()]\n```",
+          "```python\ndef parse_nested_parens(paren_string: str) -> List[int]:\n    def max_depth(s):\n        max_d, d = 0, 0\n        for c in s:\n            if c == '(': \n                d += 1\n                max_d = max(max_d, d)\n            elif c == ')': \n                d -= 1\n        return max_d\n\n    return [max_depth(group) for group in paren_string.split()]\n```"
+        ]
+      },
+      {
+        "round": 1,
+        "participants": [
+          "The solutions provided by Participants 3 and 4 are identical to my initial solution and are correct. Participant 2's solution uses `groupby` unnecessarily, complicating the code without adding value since the input string is already space-separated into groups. The simplest and most efficient approach is to split the string by spaces and then calculate the depth for each group directly.\n\n```python\ndef parse_nested_parens(paren_string: str) -> List[int]:\n    def max_depth(s):\n        max_d, d = 0, 0\n        for c in s:\n            if c == '(': \n                d += 1\n                max_d = max(max_d, d)\n            elif c == ')': \n                d -= 1\n        return max_d\n\n    return [max_depth(group) for group in paren_string.split()]\n```",
+          "The solutions provided by Participants 1, 3, and 4 are essentially identical and correct. They split the input string into groups based on spaces and then calculate the maximum depth of nesting for each group. The solution by Participant 1 is slightly more verbose due to the unnecessary use of `groupby` which complicates the logic without adding value. The other solutions directly split the string and iterate over each character to compute the depth, which is efficient and straightforward.\n\n```python\ndef parse_nested_parens(paren_string: str) -> List[int]:\n    def max_depth(s):\n        max_d, d = 0, 0\n        for c in s:\n            if c == '(': \n                d += 1\n                max_d = max(max_d, d)\n            elif c == ')': \n                d -= 1\n        return max_d\n\n    return [max_depth(group) for group in paren_string.split()]\n```",
+          "The solution provided by Participant 2 uses `itertools.groupby`, which is unnecessary and complicates the solution without adding value. The other solutions (including mine) correctly split the input string into groups and calculate the maximum depth of nesting for each group. The simpler approach is more readable and efficient.\n\n```python\ndef parse_nested_parens(paren_string: str) -> List[int]:\n    def max_depth(s):\n        max_d, d = 0, 0\n        for c in s:\n            if c == '(': \n                d += 1\n                max_d = max(max_d, d)\n            elif c == ')': \n                d -= 1\n        return max_d\n    \n    return [max_depth(group) for group in paren_string.split()]\n```",
+          "The solution provided by Participant 2 uses `itertools.groupby`, which is unnecessary and complicates the logic without adding value. The other solutions (including mine) correctly split the input string into groups and calculate the maximum depth of nesting for each group. The logic is straightforward and avoids unnecessary complexity. Therefore, the initial solution remains valid and optimal.\n\n```python\ndef parse_nested_parens(paren_string: str) -> List[int]:\n    def max_depth(s):\n        max_d, d = 0, 0\n        for c in s:\n            if c == '(': \n                d += 1\n                max_d = max(max_d, d)\n            elif c == ')': \n                d -= 1\n        return max_d\n\n    return [max_depth(group) for group in paren_string.split()]\n```"
+        ]
+      },
+      {
+        "round": 2,
+        "participants": [
+          "The consensus among participants supports a simple and direct approach to solving the problem. Using `itertools.groupby` as suggested by Participant 2 adds unnecessary complexity. The optimal solution involves splitting the input string into groups and calculating the maximum depth of nesting for each group directly. This method is both efficient and easy to understand.\n\n```python\ndef parse_nested_parens(paren_string: str) -> List[int]:\n    def max_depth(s):\n        max_d, d = 0, 0\n        for c in s:\n            if c == '(': \n                d += 1\n                max_d = max(max_d, d)\n            elif c == ')': \n                d -= 1\n        return max_d\n\n    return [max_depth(group) for group in paren_string.split()]\n```",
+          "The consensus among participants is that the use of `groupby` is unnecessary and complicates the solution without providing additional benefits. The optimal approach involves splitting the string into groups and calculating the depth of nesting for each group directly. This method is both efficient and straightforward.\n\n```python\ndef parse_nested_parens(paren_string: str) -> List[int]:\n    def max_depth(s):\n        max_d, d = 0, 0\n        for c in s:\n            if c == '(': \n                d += 1\n                max_d = max(max_d, d)\n            elif c == ')': \n                d -= 1\n        return max_d\n\n    return [max_depth(group) for group in paren_string.split()]\n```",
+          "The consensus among participants supports a simple and direct approach to solving the problem without unnecessary complexity like `itertools.groupby`. The solution involves splitting the input string into groups and calculating the maximum depth of nesting for each group. This method is both efficient and easy to understand.\n\n```python\ndef parse_nested_parens(paren_string: str) -> List[int]:\n    def max_depth(s):\n        max_d, d = 0, 0\n        for c in s:\n            if c == '(': \n                d += 1\n                max_d = max(max_d, d)\n            elif c == ')': \n                d -= 1\n        return max_d\n    \n    return [max_depth(group) for group in paren_string.split()]\n```",
+          "The consensus among participants supports the simplicity and efficiency of splitting the string into groups and calculating the depth directly. The use of `itertools.groupby` adds unnecessary complexity as noted by all participants. The solution provided calculates the maximum depth of nesting for each group accurately and efficiently.\n\n```python\ndef parse_nested_parens(paren_string: str) -> List[int]:\n    def max_depth(s):\n        max_d, d = 0, 0\n        for c in s:\n            if c == '(': \n                d += 1\n                max_d = max(max_d, d)\n            elif c == ')': \n                d -= 1\n        return max_d\n\n    return [max_depth(group) for group in paren_string.split()]\n```"
+        ]
+      }
+    ],
+    "judge_output": "```python\ndef parse_nested_parens(paren_string: str) -> List[int]:\n    def max_depth(s):\n        max_d, d = 0, 0\n        for c in s:\n            if c == '(': \n                d += 1\n                max_d = max(max_d, d)\n            elif c == ')': \n                d -= 1\n        return max_d\n\n    return [max_depth(group) for group in paren_string.split()]\n```",
+    "judge_model": "Qwen/Qwen2.5-32B-Instruct"
+  }
+}
